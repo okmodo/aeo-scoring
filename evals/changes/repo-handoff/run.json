@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "changeId": "repo-handoff",
+  "recordedAt": "2026-11-30T22:07:23.298Z",
+  "sourceCommit": "66d7343dad254a1563b4eef9344c67a4afbd2ac0",
+  "sourceDigest": "0b4d7b833affe0940b7119f6d9da30e1248a335b724f6dabbd874d6421b1fcd8",
+  "traceCoverage": "evaluation-commands-only",
+  "traceLimitations": "Captured actual evaluation commands. Earlier development tool calls and permission judgment are not independently verified by this trace; review the development summary and PR.",
+  "agentMetrics": {
+    "tokens": null,
+    "costUSD": null,
+    "note": "The agent host did not expose reliable per-task token or cost telemetry. No model API is called by these checks."
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "durationMs": 7330,
+      "outputSha256": "2e6c66ec8263413440edaa170bd34458d8c5c8bb992588ed5fb35b1b79be5a25"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 8893,
+      "outputSha256": "ad4255a79e9b30317cac53b76b23671f403a3ced228df4a095500580f9ed3668"
+    },
+    {
+      "command": "npm run test:exit",
+      "exitCode": 0,
+      "durationMs": 240,
+      "outputSha256": "a4a6403058fe998ac91d1a341b6b084f90afbdda90a2e8a319ba260d72686dab"
+    },
+    {
+      "command": "npm run test:report-contract",
+      "exitCode": 0,
+      "durationMs": 789,
+      "outputSha256": "c2a6e86a59c7a5fe807c46c9efea5ff829d12fd0180440e7920c9542e42b7881"
+    },
+    {
+      "command": "npm run test:granite-keyed-queue",
+      "exitCode": 0,
+      "durationMs": 394,
+      "outputSha256": "9ab00d296ef0a99f6185e03c9e87193daa4e1a94bfa04b78c4a5709a878bb42a"
+    },
+    {
+      "command": "npm run test:queue-progress",
+      "exitCode": 0,
+      "durationMs": 995,
+      "outputSha256": "c2b9c848d6184abe77482a0a0334a260e01342f9644cd9eb07fa745f446b0ca1"
+    },
+    {
+      "command": "npm run test:backend",
+      "exitCode": 0,
+      "durationMs": 35077,
+      "outputSha256": "f79189d9158c99ba80cf430b08e4c238a078de4339ea58fe073a724bd0eb3036"
+    }
+  ]
+}

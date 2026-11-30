@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "changeId": "handoff-evaluation-base",
+  "recordedAt": "2026-11-30T22:07:31.301Z",
+  "sourceCommit": "66d7343dad254a1563b4eef9344c67a4afbd2ac0",
+  "sourceDigest": "0b4d7b833affe0940b7119f6d9da30e1248a335b724f6dabbd874d6421b1fcd8",
+  "traceCoverage": "evaluation-commands-only",
+  "traceLimitations": "Captured actual evaluation commands. Earlier development tool calls and permission judgment are not independently verified by this trace; review the development summary and PR.",
+  "agentMetrics": {
+    "tokens": null,
+    "costUSD": null,
+    "note": "The agent host did not expose reliable per-task token or cost telemetry. No model API is called by these checks."
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "durationMs": 7734,
+      "outputSha256": "2e6c66ec8263413440edaa170bd34458d8c5c8bb992588ed5fb35b1b79be5a25"
+    }
+  ]
+}

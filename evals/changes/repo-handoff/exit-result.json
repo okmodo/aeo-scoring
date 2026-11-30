@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "changeId": "repo-handoff",
+  "sourceDigest": "0b4d7b833affe0940b7119f6d9da30e1248a335b724f6dabbd874d6421b1fcd8",
+  "kind": "fresh-agent",
+  "priorConversationProvided": false,
+  "status": "passed",
+  "agentId": "/root/handoff_acceptance",
+  "exportSha256": "0b628ff7537cede4ae7a42bfef9dc2954975bb570a54d611b1c65eec7a951fc3",
+  "interruptionPoint": "Stopped after committing all source and handoff instructions, before a new agent independently exercised onboarding. The hash covers the complete Git bundle followed by the export state JSON.",
+  "observedContinuation": "The agent cloned source 66d7343dad254a1563b4eef9344c67a4afbd2ac0, installed locked dependencies offline under Node 24.22.3, identified both recorded deployments and checked that both guides use the actual PR base. Queue progress passed 8 of 8 and component publication passed 6 of 6. A fictional audit returned 202, processed four queue deliveries, and returned HTTP 200 incomplete. The S4.title component matched exactly in local SQLite and API at 1/1 point with evidence e23 and e24, and the frontend model resolved both excerpts to Solar kettle.",
+  "limitations": "The handoff exercises local SQLite, frozen capture and model fixtures, the status request handler and frontend model. The fresh agent did not call Cloudflare or assess browser or provider behavior."
+}
