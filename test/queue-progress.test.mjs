@@ -41,10 +41,13 @@ test('real queue deliveries expose durable progress and publish only after asses
     }
     assert.equal(review.messages.length,0);
     assert.equal(review.sql.prepare('SELECT COUNT(*) AS n FROM model_attempts').get().n,1,'keyed model fixture ran once');
-    const model=review.sql.prepare('SELECT outcome,measured FROM model_attempts').get();
+    const model=review.sql.prepare('SELECT outcome,measured,expected_question_ids_json FROM model_attempts').get();
     assert.equal(model.outcome,'response_received','fixture response is parsed rather than provider failure');
     assert.ok(model.measured>0,'fixture produces validated findings');
-    assert.equal(review.sql.prepare('SELECT COUNT(*) AS n FROM model_question_results').get().n,13,'all keyed answers persisted');
+    const expectedIds = JSON.parse(model.expected_question_ids_json);
+    assert.equal(expectedIds.length, 15, 'the current keyed request covers all 15 questions');
+    const persistedIds = review.sql.prepare('SELECT question_id FROM model_question_results ORDER BY question_id').all();
+    assert.deepEqual(persistedIds.map(row => row.question_id), expectedIds.sort(), 'all requested keyed answers persisted');
     assert.equal(previous.status,'incomplete');assert.ok(previous.report);
     const stages=new Set(previous.progress.events.map(event=>event.stage));
     for(const stage of ['retrieval','preparation','assessment','scoring']) assert.ok(stages.has(stage),stage);
