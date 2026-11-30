@@ -26,7 +26,7 @@ The submitted URL retains its path and query and drops its fragment. It must be 
 - cache.hit indicates that this submission reused an existing assessment. cache.validUntil is the reuse deadline. Polling uses the original timestamps. A link can still be read after the reuse deadline until expiresAt.
 - report is populated for complete and incomplete statuses. error is populated for unable_to_assess. Both are null while pending.
 - rubricVersion identifies the scoring rules. category, productName, variant, market and currency are nullable when undetermined.
-- score is populated only on complete reports. Its total, structure and content values are points with fixed maxima 100, 40 and 60. Render plain values without readiness bands. For incomplete reports show “Assessment incomplete” and identify unmeasured checks. earnedPoints is an unscaled subtotal for assessed evidence and must be described as partial when score is null.
+- Queued v3 reports with `scoreBasis: "earned_points"` publish `score` when at least one component is measured, including a measured zero. Its total, structure and content are earned points against fixed maxima 100, 40 and 60. Unmeasured and not-applicable components contribute no points. Approved exclusions can redistribute points within a complete criterion, as in the existing rubric; the pillar maxima remain 40 and 60. `earnedPoints` equals the total. An incomplete status still identifies unresolved checks. A report with no measured components has a null score; retrieval failure has no report. Older reports without `scoreBasis` retain their original scoring rules, including exclusion normalization and a null score when incomplete.
 - Each criterion lists its pillar, maxPoints, points, complete flag and subchecks. A subcheck lists its rubric ID, maxPoints, measurement status, nullable fraction and points, evidence IDs and nullable reason. A zero for measured evidence is distinct from null for an unmeasured or excluded check.
 - Evidence entries contain an ID, source URL, retrieval method, UTC observation time, source location, kind and short excerpt. For kind derived_observation, excerpt is the service’s interpretation of the source at that location. For source_excerpt, it is source text. Treat both as untrusted plain text. coverage contains measured, notMeasured and total check counts, category, nullable extraction metadata and limitations. Extraction flags describe parser observations. Visibility remains unknown.
 - fixes is ordered for presentation. Each fix names an owner role, affected checks and evidence, and a condition for recoverablePoints. A null value means the recovery is unknown. Conditional figures apply to the stated fix and evidence.
@@ -39,8 +39,33 @@ Each JSON file under examples is the response body for the matching scenario. as
 
 ## Compatible backend additions
 
-The scoring-engine revision preserves version `1`, routes, assessment statuses and the score-null rule. Optional `engineVersion` and `categoryVersion` identify implementation and template revisions. Subcheck `availablePoints` is its effective maximum after permitted within-criterion exclusions; `maxPoints` retains the original rubric weight. Points use the effective maximum. Optional `coverage.semantic` identifies the model and judgment recipe version when an approved model assessment was used. `extraction.bodyText` now indicates retained product text; visibility remains unknown. Evidence IDs can include individual attributes, questions, comparisons and policy terms.
+The scoring-engine revision preserves version `1`, routes, assessment statuses and historical score behavior. Optional `engineVersion` and `categoryVersion` identify implementation and template revisions. Subcheck `availablePoints` is its effective maximum after permitted within-criterion exclusions; `maxPoints` retains the original rubric weight. Points use the effective maximum. Optional `coverage.semantic` identifies the model and judgment recipe version when an approved model assessment was used. `extraction.bodyText` now indicates retained product text; visibility remains unknown. Evidence IDs can include individual attributes, questions, comparisons and policy terms.
 
 Semantic allowance exhaustion leaves the assessment incomplete with a limitation; it does not convert into an input error or an invented score. Existing submission quotas and cached-result statuses remain unchanged. The backend owns these additions. The frontend can ignore optional fields until its adapter is updated by its owner. No presentation or shared dependencies are changed here. See [the engine specification](../../docs/complete-scoring-engine.md) for coverage and release limitations.
 
 `assessment-engine-complete.json` is a second complete example produced from the frozen synthetic HTML and independently adjudicated judgments. Its exact score is 78.125 (Structure 20, Content 58.125), including three permitted exclusions and partial fit-guidance credit. It demonstrates arithmetic and response shape; it is **not** evidence that the disabled live semantic judge passed calibration. Optional `coverage.notApplicable` reconciles the check counts.
+
+## Rubric 3.0.0 lookup keys
+
+Use this mapping when `report.rubricVersion` is `"3.0.0"`. The wire version, routes, and assessment statuses are unchanged. Older responses retain their original IDs.
+
+| `report.criteria[].id` | Nominal points | `subchecks[].id` in display order |
+| --- | ---: | --- |
+| `S1` | 13 | `S1.readable-html`, `S1.scope`, `S1.configuration`, `S1.supporting-access` |
+| `S2` | 19 | `S2.product-markup`, `S2.product-identity`, `S2.offer-agreement`, `S2.identifiers`, `S2.optional-claims` |
+| `S4` | 3 | `S4.page-labels`, `S4.image-alternatives` |
+| `S5` | 5 | `S5.crawler-access`, `S5.sitemap`, `S5.llms-txt` |
+| `C1` | 40 | `C1.identity-explanation`, `C1.options-selection`, `C1.essential-specs`, `C1.supporting-details`, `C1.use-compatibility` |
+| `C3` | 10 | `C3.price-stock`, `C3.shipping`, `C3.returns` |
+| `C5` | 10 | `C5.consistency`, `C5.claim-support` |
+
+- Each row has `components[]`. Those entries use the original component IDs and score fields. For example, `S5.sitemap` contains `S6.usable` and `S6.inclusion`. Product JSON-LD presence is `S2.json-ld` inside `S2.product-markup`.
+- A row with any unresolved applicable component has `status: "not_measured"` and null `points` and `fraction`. Read row `earnedPoints` for its verified subtotal and `components[].status` and `reason` for the gap. A measured zero has `status: "measured"` and `points: 0`.
+- Join row and component `evidenceIds[]` to `report.evidence[].id`. Join `report.fixes[].checkIds[]` to outer row IDs. Coverage counts outer rows, so `report.coverage.total` is 24.
+- Shipping and returns have binary measured fractions of zero or one. The nominal weights are three and two points, respectively. Where supported exclusions apply, use the supplied effective `availablePoints`.
+
+## Queued result publication
+
+New queued audits store each v3 component outcome in D1 before publication. The optional `checksCompletedAt` timestamp is present after the component outcomes are committed. A response can still be `pending` with `report: null` while the queue prepares publication. Continue polling `statusUrl` until the assessment is terminal. `completedAt` is the publication timestamp. An `incomplete` report may have both timestamps and an earned score, or a null score when no components were measured.
+
+The report API is the frontend's D1 read path. Raw model responses, queue messages, database bindings, and the internal report metadata are private.

@@ -1,5 +1,12 @@
+import {isPreparedObservations} from './prepared-derived.mjs';
 // Deterministic observations only. An unobserved field is not proof of absence.
-import rubric from '../config/rubric.v1.json' with { type: 'json' };
+import rubricV1 from '../config/rubric.v1.json' with { type: 'json' };
+import rubricV2 from '../config/rubric.v2.json' with { type: 'json' };
+import rubricV3 from '../config/rubric.v3.mjs';
+import { presentRubricV3 } from './rubric-presentation.mjs';
+import { assessBinaryPolicy, enforceBinaryContent } from './rubric-policy.mjs';
+import { assessSourceAccessibility } from './structure-accessibility.mjs';
+import { inspectProductJsonLdPresence, inspectRevisedProductSchema } from './structure-schema.mjs';
 import categories from '../config/categories.v1.2.json' with { type: 'json' };
 import crawlerRegistry from '../config/crawlers.v1.json' with { type: 'json' };
 import { scoreProductFields } from './product-fields.mjs';
@@ -11,9 +18,12 @@ import { assessContent } from './content-assessment.mjs';
 import { assessSupport } from './support-assessment.mjs';
 import { inspectProductSchema, assessStructure } from './structure-assessment.mjs';
 import { scoreReference } from '../scripts/scoring-foundations.mjs';
+import { isValidatedCategoryProfile } from './category-profile.mjs';
+import { isValidatedRubricAssessment } from './ai-rubric-assessment.mjs';
+import { applyRubricAssessment } from './ai-rubric-scoring.mjs';
 
-const SUBCHECKS = rubric.criteria.flatMap(criterion => criterion.subchecks);
-const maxPoints = Object.fromEntries(SUBCHECKS.map(check => [check.id, check.maxPoints]));
+export const RUBRIC_VERSION = rubricV3.version;
+export const ENGINE_VERSION = '2.2.1';
 const CRAWLER_GROUPS = [
   ['S5.search', crawlerRegistry.scoring.search.botIds],
   ['S5.ai-retrieval', crawlerRegistry.scoring.aiRetrieval.botIds],
@@ -36,7 +46,28 @@ const schemaType = (types, type) => types.includes(type) || types.includes('http
 const SCHEMA_CONTEXTS = new Set(['https://schema.org', 'https://schema.org/', 'http://schema.org', 'http://schema.org/']);
 
 /** Score supported observations from a bounded retrieved document. */
-export function scoreAudit(snapshot, extracted, { category = null, semantic = null, validatedFacts = null } = {}) {
+// Explicit historical replay keeps earlier rubric assertions stable.
+export function scoreAuditV1(snapshot, extracted, options = {}) { return scoreAuditVersion(snapshot, extracted, options, rubricV1); }
+export function scoreAuditV2(snapshot, extracted, options = {}) { return scoreAuditVersion(snapshot, extracted, options, rubricV2); }
+export function scoreAudit(snapshot, extracted, options = {}) { return presentRubricV3(scoreAuditVersion(snapshot, extracted, options, rubricV3)); }
+function scoreAuditVersion(snapshot, extracted, { category = null, semantic = null, validatedFacts = null, categoryProfile = null, initialExtracted = null, aiAssessment = null, graniteAssessment = null, requireAiAssessment = false, deterministicExtracted = null, programmaticStructure = null } = {}, rubric) {
+  const legacy = rubric.version === '1.0.0';
+  const current = rubric === rubricV3;
+  // Browser retrieval supplies two observations from one navigation. Source
+  // checks retain their original input; content checks use the rendered input.
+  const sourceExtracted = legacy ? extracted : (initialExtracted ??
+    (current && ['browser', 'browser_api_content'].includes(snapshot?.retrievalMethod) ? null : extracted));
+  const profile = !legacy && isValidatedCategoryProfile(categoryProfile) ? categoryProfile : null;
+  const canonicalExtracted = extracted;
+  const aiValidated = !legacy && isValidatedRubricAssessment(aiAssessment, snapshot, canonicalExtracted);
+  // AI validation is bound to the untouched canonical input; local observations may
+  // use a separately derived view of the same verified prepared page.
+  const preparedDerived = isPreparedObservations(deterministicExtracted, snapshot);
+  const preparedStructureInput = current && Boolean(programmaticStructure?.product || programmaticStructure?.support || programmaticStructure?.policies) && snapshot?.preprocessing?.representation === 'cleaned_rendered_html' && snapshot.preprocessing.version === 'simplified-html-v1';
+  extracted = preparedDerived ? deterministicExtracted : extracted;
+  let categoryRegistry = profile ? { ...categories, categories: [...categories.categories.filter(c => c.id !== profile.id), profile] } : categories;
+  const SUBCHECKS = rubric.criteria.flatMap(criterion => criterion.subchecks);
+  const maxPoints = Object.fromEntries(SUBCHECKS.map(check => [check.id, check.maxPoints]));
   const checks = Object.fromEntries(SUBCHECKS.map(check => [check.id, { status: 'not_measured' }]));
   const evidence = [];
   let productName = null;
@@ -45,8 +76,8 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
   let currency = null;
   const sourceUrl = snapshot?.url;
   const observedAt = snapshot?.observedAt;
-  const addEvidence = (url, location, excerpt) => {
-    const item = { id: `e${evidence.length + 1}`, url, method: 'raw', kind: 'derived_observation',
+  const addEvidence = (url, location, excerpt, method = 'raw') => {
+    const item = { id: `e${evidence.length + 1}`, url, method, kind: 'derived_observation',
       observedAt, location, excerpt };
     evidence.push(item);
     return item.id;
@@ -68,7 +99,7 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
   const products = [];
   const groups = [];
   let scriptsComplete = !snapshot?.htmlLimited && Array.isArray(extracted?.jsonLd) && scripts.length < 100 && extracted?.coverage?.jsonLdTruncated === false;
-  for (const [index, script] of scripts.entries()) {
+  for (const [index, script] of (legacy ? scripts.entries() : [])) {
     if (typeof script !== 'string' || script.length >= 8192) { scriptsComplete = false; continue; }
     let records, context, graphContainer;
     try {
@@ -93,7 +124,7 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
       else products.push({ record, index });
     }
   }
-  if (products.length && typeof sourceUrl === 'string' && typeof snapshot?.observedAt === 'string') {
+  if (legacy && products.length && typeof sourceUrl === 'string' && typeof snapshot?.observedAt === 'string') {
     const addProductEvidence = (index, excerpt) =>
       addEvidence(sourceUrl, `script[type="application/ld+json"] at extracted index ${index}`, excerpt);
     const id = addProductEvidence(products[0].index, scriptsComplete ? 'Product' : 'Observed a schema.org Product candidate in retained JSON-LD.');
@@ -143,7 +174,7 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
       }
     }
   }
-  if (scriptsComplete && groups.length === 1 && products.length === 0 &&
+  if (legacy && scriptsComplete && groups.length === 1 && products.length === 0 &&
       typeof sourceUrl === 'string' && typeof observedAt === 'string') {
     const { record, index } = groups[0];
     const selected = selectProductVariant(record, sourceUrl);
@@ -155,11 +186,11 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
       scoreFields(selected.record, excerpt => addEvidence(sourceUrl, location, excerpt));
     }
   }
-  if (!scriptsComplete && groups.length && typeof sourceUrl === 'string' && typeof observedAt === 'string') {
+  if (legacy && !scriptsComplete && groups.length && typeof sourceUrl === 'string' && typeof observedAt === 'string') {
     addEvidence(sourceUrl, `script[type="application/ld+json"] at extracted index ${groups[0].index}`,
       'Observed a schema.org ProductGroup candidate in retained JSON-LD.');
   }
-  if (scriptsComplete && checks['S2.entity'].fraction === 0.5) fixes.push({
+  if (legacy && scriptsComplete && checks['S2.entity'].fraction === 0.5) fixes.push({
     id: 'verify-product-association', title: 'Verify the structured product matches the audited page',
     owner: 'Web developer', checkIds: ['S2.entity'], evidenceIds: ['e1'], recoverablePoints: null,
     condition: 'Recovery cannot be calculated until the association is assessed.',
@@ -206,44 +237,153 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
   }
   if (snapshot?.guides && typeof sourceUrl === 'string' && typeof observedAt === 'string') {
     for (const [id, finding] of Object.entries(assessWebsiteGuides(snapshot.guides, sourceUrl))) {
+      if (!Object.hasOwn(checks, id)) continue;
       checks[id] = { status: 'measured', fraction: finding.fraction,
         evidence: addEvidence(finding.url, finding.location, finding.excerpt) };
     }
   }
-  if (extracted?.productHtml) {
-    const schema = inspectProductSchema(snapshot, extracted);
-    const content = validatedFacts ? assessContentFacts(snapshot, extracted, validatedFacts) : assessContent(snapshot, extracted, { category, product: schema.product });
+  if (extracted?.productHtml || !legacy) {
+    const hasHtml = Boolean(extracted?.productHtml);
+    const schema = hasHtml && !(preparedStructureInput && programmaticStructure.product) ? inspectProductSchema(snapshot, sourceExtracted) : {findings:{},product:null};
+    const content = !hasHtml ? {findings:{},facts:{},category,productName:null} : validatedFacts ? assessContentFacts(snapshot, extracted, validatedFacts) : assessContent(snapshot, extracted, { category, categoryProfile: profile, product: schema.product });
     if (!validatedFacts && semantic?.status === 'assessed' && semantic?.version === '1.0.0') content.findings = {...content.findings,...Object.fromEntries(Object.entries(semantic.findings).filter(([id,f])=>!f.validationFailed || content.findings[id]?.status !== 'measured'))};
     category = content.category;
     productName = content.productName || productName;
     variant = content.variant || schema.variant || variant;
     currency = content.currency || currency;
     const semanticFindings = !validatedFacts && semantic?.version === '1.0.0' && semantic?.status === 'assessed' ? Object.fromEntries(Object.entries(semantic.findings).filter(([id,f])=>!f.validationFailed || content.findings[id]?.status !== 'measured')) : {};
-    const observations = { ...schema.findings, ...assessStructure(snapshot, extracted, { schema, content }),
-      ...content.findings, ...semanticFindings, ...assessSupport(snapshot, extracted) };
+    const revisedSchema = legacy ? null : preparedStructureInput && programmaticStructure.product ? {findings:{}, product:null} : inspectRevisedProductSchema(snapshot, sourceExtracted);
+    const structure = assessStructure(snapshot, extracted, { schema, content });
+    if (!legacy && !productName && typeof revisedSchema.product?.name === 'string') productName = revisedSchema.product.name.trim().slice(0,160);
+    if (!legacy && !hasHtml && revisedSchema.product) {
+      for (const [id, finding] of Object.entries(scoreProductLabels(revisedSchema.product, extracted?.labelEvidence))) {
+        const evidenceId = addEvidence(sourceUrl, finding.location, finding.excerpt);
+        checks[id] = {status:'measured',fraction:finding.fraction,evidence:evidenceId};
+      }
+    }
+    const observations = { ...(legacy ? schema.findings : revisedSchema.findings),
+      ...(legacy ? structure : Object.fromEntries(Object.entries(structure).filter(([id]) => !id.startsWith('S1.')))),
+      ...(!legacy ? assessSourceAccessibility(snapshot, sourceExtracted) : {}),
+      ...content.findings, ...semanticFindings, ...(hasHtml ? assessSupport(snapshot, extracted) : {}) };
+    if (current) {
+      observations['C5.consistency'] = { status: 'not_measured', reason: 'A complete shopper-visible comparison inventory was not verified.' };
+      observations['C5.claim-support'] = { status: 'not_measured', reason: 'A complete material claim inventory was not verified.' };
+    }
+    if (current) for (const kind of ['shipping', 'returns']) {
+      const id = `C3.${kind}`;
+      observations[id] = assessBinaryPolicy(kind, content.findings[id], { snapshot, extracted });
+    }
+    if (!(preparedStructureInput && programmaticStructure.product) && Object.hasOwn(checks, 'S2.json-ld')) {
+      const presence = inspectProductJsonLdPresence(snapshot, extracted);
+      if (presence) observations['S2.json-ld'] = presence;
+    }
+    const localProduct = preparedStructureInput ? programmaticStructure.product : null;
+    const localSupport = preparedStructureInput ? programmaticStructure.support : null;
+    const localPolicies = preparedStructureInput ? programmaticStructure.policies : null;
+    const policyIds = ['C3.shipping', 'C3.returns'];
+    const productIds = ['S2.json-ld','S2.syntax','S2.entity','S2.variants','S2.offer','S2.identifiers','S3.identity','S3.price','S3.availability','S3.optional-claims'];
+    const supportIds = ['S5.search','S5.ai-retrieval','S6.usable','S6.inclusion','S7.identity','S7.links'];
+    if (localProduct) for (const id of productIds) if (localProduct[id]) observations[id] = localProduct[id];
+    if (localSupport) for (const id of supportIds) if (localSupport[id]) observations[id] = localSupport[id];
+    if (localPolicies) for (const id of policyIds) if (localPolicies[id]) observations[id] = localPolicies[id];
+    const renderedProduct = extracted?.productHtml;
+    if (current && snapshot?.retrievalMethod === 'browser' && !snapshot.htmlLimited && !snapshot.browser?.coverage?.renderedLimited &&
+        renderedProduct?.complete === true && renderedProduct.visibility === 'computed' && renderedProduct.images?.length === 0) {
+      observations['S4.image-alternatives'] = {
+        status: 'not_applicable', rule: 'no_informative_images', url: sourceUrl, location: 'rendered main product region',
+        justification: 'A complete inspection found no visible product images.',
+        excerpt: 'No visible image elements were present in the inspected main product region.',
+      };
+    }
+    if (preparedDerived) {
+      // Serialized rendered HTML cannot establish computed image visibility or
+      // prove that a missing title/heading was absent from the original page.
+      if (current) observations['S4.image-alternatives'] = { status: 'not_measured', reason: 'Serialized rendered HTML does not establish which images are informative or visible.' };
+      else delete observations['S4.image-alternatives'];
+      const html = extracted.productHtml;
+      const heading = typeof html?.identity === 'string' ? html.identity : html?.identity?.mainH1 || html?.headings?.find(h => h.level === 1)?.text;
+      if (!extracted.title || !heading) delete observations['S4.title'];
+    }
     // Replace legacy observations so unresolved new extraction cannot inherit old credit.
-    for (const id of Object.keys(checks)) checks[id] = { status: 'not_measured' };
+    for (const id of Object.keys(checks)) if ((hasHtml && !id.startsWith('S5.') && !id.startsWith('S6.')) || id.startsWith('S2.')) checks[id] = { status: 'not_measured' };
     for (const [id, finding] of Object.entries(observations)) {
       if (!Object.hasOwn(checks, id)) continue;
       const evidenceIds = [];
-      if (finding.excerpt) evidenceIds.push(addEvidence(finding.url || sourceUrl, finding.location || 'product region', finding.excerpt));
+      const methodFor = ref => localProduct && productIds.includes(id) ? 'rendered' : localSupport && supportIds.includes(id) ? 'raw' : ['browser','browser_api_content'].includes(snapshot?.retrievalMethod) &&
+        !id.startsWith('S1.') && (!id.startsWith('S2.') || id === 'S2.json-ld') &&
+        (!ref.url || ref.url === sourceUrl) &&
+        (id === 'S2.json-ld' || !/json.?ld|application\/ld\+json|initial:/i.test(ref.location || '')) ? 'rendered' : 'raw';
+      if (finding.excerpt) evidenceIds.push(addEvidence(finding.url || sourceUrl, finding.location || 'product region', finding.excerpt,
+        methodFor(finding)));
       const addRefs = (refs, prefix = '') => {
-        for (const ref of refs || []) if (ref.excerpt) evidenceIds.push(addEvidence(ref.url || sourceUrl, prefix + (ref.location || 'product region'), ref.excerpt));
+        for (const ref of refs || []) if (ref.excerpt) evidenceIds.push(addEvidence(ref.url || sourceUrl, prefix + (ref.location || 'product region'), ref.excerpt, methodFor(ref)));
       };
       addRefs(finding.evidence);
       for (const key of ['attributes','questions','comparisons','claims','policyTerms']) for (const item of finding[key] || []) {
         const label = `${item.id || item.questionId || item.field || key}: `;
-        if (item.excerpt) evidenceIds.push(addEvidence(item.url || sourceUrl, label + (item.location || 'product region'), `${item.status || 'measured'}${item.fraction == null ? '' : ' fraction ' + item.fraction}. ${item.excerpt}`));
+        if (item.excerpt) evidenceIds.push(addEvidence(item.url || sourceUrl, label + (item.location || 'product region'), `${item.status || 'measured'}${item.fraction == null ? '' : ' fraction ' + item.fraction}. ${item.excerpt}`, methodFor(item)));
         addRefs(item.evidence, label); addRefs(item.observations, label);
       }
       checks[id] = { ...finding, evidence: evidenceIds[0], evidenceIds: [...new Set(evidenceIds)] };
     }
+    const preparedStructureIds = preparedStructureInput ? [...productIds.filter(id => localProduct?.[id]), ...supportIds.filter(id => localSupport?.[id]), ...policyIds.filter(id => localPolicies?.[id])] : [];
+    const preparedStructure = Object.fromEntries(preparedStructureIds.map(id => [id, checks[id]]));
+    if (!legacy && requireAiAssessment && !aiValidated) {
+      const technicalFailures = new Set(['S1.delivery','S1.readability','S1.configuration','S1.supporting-access','S2.entity','S2.offer','S2.identifiers','S2.variants','S3.price','S3.availability','S4.title','S7.links','S8.guidance']);
+      for (const id of Object.keys(checks)) {
+        const needsJudgment = /^C[1-5]\./.test(id) || id.startsWith('S4.') ||
+          ['S1.delivery','S1.readability','S1.scope','S1.configuration','S1.supporting-access','S2.entity','S2.offer','S2.identifiers','S2.variants','S3.identity','S3.price','S3.availability','S3.optional-claims','S7.identity','S7.links','S8.context','S8.guidance'].includes(id);
+        const establishedTechnical = !id.startsWith('C') && (checks[id].status === 'not_applicable' ||
+          technicalFailures.has(id) && checks[id].status === 'measured');
+        const establishedLocal = current && ['C3.shipping', 'C3.returns'].includes(id);
+        if (needsJudgment && !establishedTechnical && !establishedLocal) checks[id] = { status: 'not_measured', reason: 'The required AI assessment was not available.' };
+      }
+      category = null;
+    }
+    if (aiValidated) {
+      category = 'open-rubric';
+      categoryRegistry = { ...categories, categories: [...categories.categories.filter(c => c.id !== category), { id: category, label: aiAssessment.profile?.category ?? 'Unclassified', decisionSupport: (aiAssessment.profile?.slots ?? []).filter(slot => slot.group.startsWith('C4.')).map(slot => ({ id: slot.id, subcheckId: slot.group, applicability: slot.applicability, condition: slot.condition })) }] };
+      const policyChecks = current ? { 'C3.shipping': checks['C3.shipping'], 'C3.returns': checks['C3.returns'] } : null;
+      applyRubricAssessment(checks, aiAssessment, { snapshot, extracted: canonicalExtracted, addEvidence });
+      for (const [id, local] of Object.entries(policyChecks ?? {})) {
+        const judged = checks[id];
+        const binary = judged.status === 'measured' && [0, 1].includes(judged.fraction) && judged.evidenceIds?.length;
+        if (!binary || local.status === 'not_applicable') checks[id] = local;
+        else if (local.status === 'measured' && local.fraction !== judged.fraction)
+          checks[id] = { status: 'not_measured', reason: 'Verified policy observations conflict.',
+            evidenceIds: [...new Set([...local.evidenceIds, ...judged.evidenceIds])] };
+      }
+      if (current && preparedDerived) checks['S4.image-alternatives'] = { status: 'not_measured', reason: 'Serialized rendered HTML does not establish which images are informative or visible.' };
+    }
+    if (current) enforceBinaryContent(checks);
+    if (current && graniteAssessment) {
+      category = 'open-rubric';
+      categoryRegistry = { ...categories, categories: [...categories.categories, {
+        id: category, label: graniteAssessment.category ?? 'Unclassified', decisionSupport: []
+      }] };
+      for (const finding of graniteAssessment.findings) {
+        const {id, answer, reason} = finding;
+        if (!Object.hasOwn(checks,id)) continue;
+        if (!answer) {
+          if (checks[id].status !== 'measured') checks[id] = {status:'not_measured',reason:reason || 'Granite returned no answer for this check.'};
+          continue;
+        }
+        const evidenceIds = [...new Set(finding.evidence.map(ref =>
+          addEvidence(ref.url,ref.location,ref.quote,ref.method || 'rendered')))];
+        checks[id] = {status:'measured',fraction:answer === 'pass' ? 1 : 0,modelJudgment:true,
+          reason,evidence:evidenceIds[0],evidenceIds};
+      }
+    }
+    // These checks are determined by the verified prepared extraction, including
+    // uncertainty; model judgments cannot fill gaps or replace observations.
+    Object.assign(checks, preparedStructure);
     const used = new Set(Object.values(checks).flatMap(c => c.evidenceIds || [c.evidence]).filter(Boolean));
     for (let i = evidence.length - 1; i >= 0; i--) if (!used.has(evidence[i].id)) evidence.splice(i, 1);
     fixes.length = 0;
     const actions = {
-      S1: ['Publish readable product facts', 'Content editor'],
+      S1: [legacy ? 'Publish readable product facts' : 'Make product information accessible in source HTML', 'Web developer'],
       S2: ['Repair product structured data', 'Web developer'],
+      'S2-json-ld': ['Publish product JSON-LD on this page', 'Web developer'],
       S3: ['Align structured data with product content', 'Web developer'],
       S4: ['Improve product labels and organization', 'Content editor'],
       S5: ['Review crawler access declarations', 'Web developer'],
@@ -263,15 +403,17 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
       const denominator = criterion.subchecks.filter(s => checks[s.id].status !== 'not_applicable').reduce((sum,s) => sum+s.maxPoints,0);
       const recoverablePoints = unknown ? null : deducted.reduce((sum,s) => sum+s.maxPoints*(1-checks[s.id].fraction),0)*criterion.maxPoints/denominator;
       const affected = criterion.subchecks.filter(s => checks[s.id].status === 'not_measured' || deducted.includes(s));
-      fixes.push({ id: 'improve-' + criterion.id.toLowerCase(), title: unknown && !deducted.length ? `Complete the ${criterion.id} assessment` : actions[criterion.id][0], owner: unknown && !deducted.length ? 'Audit reviewer' : actions[criterion.id][1],
-        checkIds: affected.map(s=>s.id), evidenceIds: affected.flatMap(s=>checks[s.id].evidenceIds || [checks[s.id].evidence]).filter(Boolean), recoverablePoints,
-        condition: unknown ? 'Complete the affected evidence inspections before recovery can be calculated.' :
-          'If every affected subcheck meets its full-credit rule in the same product context and a new audit verifies the changes. Points are conditional and may overlap in implementation effort with other actions.' });
+      const jsonLdAction = current && affected.some(s => s.id === 'S2.json-ld')
+        ? 'Inspect the rendered product page for a parseable Schema.org Product or ProductGroup JSON-LD block; publish or repair it if missing or invalid, then audit again. ' : '';
+      fixes.push({ id: 'improve-' + criterion.id.toLowerCase(), title: unknown && !deducted.length ? (jsonLdAction ? 'Verify product JSON-LD on this page' : `Complete the ${criterion.id} assessment`) : actions[criterion.id][0], owner: unknown && !deducted.length ? 'Audit reviewer' : actions[criterion.id][1],
+        checkIds: affected.map(s=>s.id), evidenceIds: [...new Set(affected.flatMap(s=>checks[s.id].evidenceIds || [checks[s.id].evidence]).filter(Boolean))], recoverablePoints,
+        condition: jsonLdAction + (unknown ? 'Complete the affected evidence inspections before recovery can be calculated.' :
+          'If every affected subcheck meets its full-credit rule in the same product context and a new audit verifies the changes. Points are conditional and may overlap in implementation effort with other actions.') });
     }
   }
   fixes.sort((a, b) => (b.recoverablePoints ?? -1) - (a.recoverablePoints ?? -1));
 
-  const reference = scoreReference(rubric, categories, { category, checks });
+  const reference = scoreReference(rubric, categoryRegistry, { category, checks });
   const criteria = rubric.criteria.map(c => ({
     id: c.id, pillar: c.pillar, maxPoints: c.maxPoints,
     points: reference.criteria[c.id].points,
@@ -282,7 +424,7 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
       return { id: s.id, maxPoints: s.maxPoints, ...(extracted?.productHtml ? {availablePoints} : {}), status: check.status,
         fraction: check.fraction ?? null, points: check.status === 'measured' ? availablePoints * check.fraction : null,
         evidenceIds: check.evidenceIds || (check.evidence ? [check.evidence] : []),
-        reason: check.status === 'not_measured' ? (check.reason || 'Available evidence does not establish this check.') : check.status === 'not_applicable' ? check.justification : null };
+        reason: check.status === 'not_measured' ? (check.reason || 'Available evidence does not establish this check.') : check.status === 'not_applicable' ? check.justification : check.modelJudgment ? check.reason : null };
     })
   }));
   const allChecks = criteria.flatMap(c => c.subchecks);
@@ -294,16 +436,25 @@ export function scoreAudit(snapshot, extracted, { category = null, semantic = nu
       content: criteria.filter(c => c.pillar === 'content').reduce((sum, c) => sum + c.points, 0)
     } : null,
     earnedPoints: reference.earnedPoints, rubricVersion: rubric.version,
-    ...(extracted?.productHtml ? {engineVersion:'1.0.0',categoryVersion:categories.version} : {}),
-    category: categories.categories.some(c => c.id === category) ? category : null,
+    ...(!legacy || extracted?.productHtml ? {engineVersion:legacy ? '1.1.0' : ENGINE_VERSION,categoryVersion:categories.version} : {}),
+    category: categoryRegistry.categories.some(c => c.id === category) ? category : null,
     productName, variant, market: null, currency,
     criteria, evidence, fixes,
-    coverage: { ...(extracted?.productHtml ? {notApplicable:allChecks.filter(c=>c.status==='not_applicable').length} : {}), ...(validatedFacts ? {assessment:{mode:'validated_facts',version:validatedFacts.version}} : {}), ...(semantic?.status === 'assessed' ? {semantic:{model:semantic.model,version:semantic.version}} : {}), measured: allChecks.filter(c => c.status === 'measured').length,
+    coverage: { ...(extracted?.productHtml ? {notApplicable:allChecks.filter(c=>c.status==='not_applicable').length} : {}), ...(current && graniteAssessment ? {assessment:{mode:'ai_rubric',version:'1',category:graniteAssessment.category}} : aiValidated ? {assessment:{mode:'ai_rubric',version:aiAssessment.version,category:aiAssessment.profile?.category ?? null}} : validatedFacts ? {assessment:{mode:'validated_facts',version:validatedFacts.version}} : {}), ...(semantic?.status === 'assessed' ? {semantic:{model:semantic.model,version:semantic.version}} : {}), measured: allChecks.filter(c => c.status === 'measured').length,
       notMeasured: allChecks.filter(c => c.status === 'not_measured').length,
-      total: allChecks.length, category: categories.categories.some(c => c.id === category) ? category : null,
+      total: allChecks.length, category: categoryRegistry.categories.some(c => c.id === category) ? category : null,
+      ...(profile ? {categoryAssessment:{version:'1',label:profile.label,profileId:profile.id,evidence:profile.evidence}} : {}),
       extraction: extracted?.coverage ?? null,
       limitations: [...(extracted?.limitations ?? []),
-        ...(semantic?.status === 'assessed' ? ['Content includes model-assisted rubric judgments grounded in retrieved excerpts; claims are not independently verified.'] : []),
-        ...(snapshot?.htmlLimited ? [`HTML inspection stopped at the ${snapshot.htmlLimited === 'bytes' ? 'size' : 'time'} limit; later page evidence was not inspected.`] : []), ...(extracted?.productHtml ? ['Rules assess English source HTML and supported categories. Browser rendering is outside this inspection.'] : ['Semantic assessment, rendering, and unobserved evidence are not scored.'])] }
+        ...(current && graniteAssessment ? ['This report includes Granite judgments and any citations supplied with them.'] : (aiValidated || semantic?.status === 'assessed') ? ['Content includes model-assisted rubric judgments grounded in retrieved excerpts; claims are not independently verified.'] : []),
+        ...(Object.hasOwn(checks, 'S2.json-ld') && ['browser', 'browser_api_content'].includes(snapshot?.retrievalMethod) ? [preparedStructureInput && programmaticStructure.product ? 'Structured-data checks use the verified prepared rendered page.' : 'The JSON-LD presence check uses the captured rendered page. Other structured-data checks use the initial response.'] : []),
+        ...(snapshot?.htmlLimited ? [`HTML inspection stopped at the ${snapshot.htmlLimited === 'bytes' ? 'size' : 'time'} limit; later page evidence was not inspected.`] : []),
+        ...(extracted?.productHtml ? [snapshot?.retrievalMethod === 'browser' && !current
+          ? 'Source delivery and structured-data checks use the initial document response; content checks use the rendered product observation from the same browser visit.'
+          : current && ['browser', 'browser_api_content'].includes(snapshot?.retrievalMethod)
+            ? 'Content checks use captured rendered product evidence. Uncaptured policy resources and interactions remain unmeasured.'
+            : profile ? 'Rules assess English source HTML using a model-generated product category and a validated assessment profile. Browser rendering is outside this inspection.'
+              : 'Rules assess English source HTML and supported categories. Browser rendering is outside this inspection.']
+          : ['Semantic assessment, rendering, and unobserved evidence are not scored.'])] }
   };
 }

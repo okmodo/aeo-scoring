@@ -1,3 +1,4 @@
+import { AuditCompletion } from '../AuditProgress';
 import React, { useEffect, useRef, useState } from 'react';
 import type { Assessment, Evidence } from '../../contracts/v1/types';
 import { buildLiveReportModel, type CheckDetail } from './model';
@@ -81,6 +82,7 @@ function TestFinding({ check }: { check: CheckDetail }) {
       )}
       {result === 'Pass' && <p>This test met all of its requirements in the information assessed.</p>}
       {result === 'Not completed' && <p>This test has no pass or fail result. More page information or further assessment is needed.</p>}
+      {check.components.length > 0 && <details><summary>Component findings</summary>{check.components.map(component => <div key={component.id}><strong>{component.id}</strong><p>{component.status.replaceAll('_', ' ')} · {component.points == null ? 'Points unavailable' : `${formatPoints(component.points)} of ${formatPoints(component.availablePoints ?? component.maxPoints)} points`}</p>{component.reason && <p>{component.reason}</p>}<Sources evidence={component.evidence} missing={component.missingEvidenceIds} /></div>)}</details>}
       <Sources evidence={check.evidence} missing={check.missingEvidenceIds} />
     </article>
   );
@@ -112,6 +114,7 @@ export function LiveReport({ assessment, onBack }: { assessment: Assessment; onB
 
   return (
     <div className="rd rd-live" id="top">
+      <AuditCompletion assessment={assessment} reportReady={report !== null} />
       <div className="rd-banner">LIVE PRODUCT PAGE REPORT</div>
       <header className="rd-header">
         <a href="/" className="rd-brand" onClick={event => { event.preventDefault(); onBack(); }}>

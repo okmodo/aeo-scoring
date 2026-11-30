@@ -3,6 +3,7 @@
 import { robotsPathMatch, ROBOTS_MATCH_MAX_WORK } from './robots-path.mjs';
 import { productHtmlAccumulator } from './html-product.mjs';
 import { parseSitemap } from './sitemap-parser.mjs';
+import { inspectProductSchema } from './structure-assessment.mjs';
 import crawlers from '../config/crawlers.v1.json' with { type: 'json' };
 
 const scoredBots = Object.values(crawlers.scoring).flatMap(group => group.botIds)
@@ -74,8 +75,8 @@ async function boundedResponse(response, limit, signal, { fatal = false } = {}) 
 
 // The consumer receives only a bounded prefix, including when the deadline
 // expires. Reading one extra chunk distinguishes an exact limit from truncation.
-function streamingBody(response, limit, signal, snapshot) {
-  if (!response.body) return { body: new ReadableStream({ start(controller) { controller.close(); } }), cancel() {} };
+function streamingBody(response, limit, signal, snapshot, capture) {
+  if (!response.body) return { body: new ReadableStream({ start(controller) { controller.close(); } }), cancel() {}, complete() { return true; } };
   const reader = response.body.getReader();
   let size = 0, finished = false;
   const cancel = () => { Promise.resolve(reader.cancel()).catch(() => {}); };
@@ -87,13 +88,13 @@ function streamingBody(response, limit, signal, snapshot) {
         if (part.done) { finished = true; controller.close(); return; }
         const remaining = limit - size;
         if (part.value.byteLength > remaining) {
-          if (remaining) controller.enqueue(part.value.subarray(0, remaining));
+          if (remaining) { const chunk = part.value.subarray(0, remaining); if (capture) capture.push(chunk.slice()); controller.enqueue(chunk); }
           size += remaining;
           snapshot.htmlLimited = 'bytes';
           finished = true; cancel(); controller.close(); return;
         }
         size += part.value.byteLength;
-        if (part.value.byteLength) controller.enqueue(part.value);
+        if (part.value.byteLength) { if (capture) capture.push(part.value.slice()); controller.enqueue(part.value); }
       } catch (error) {
         finished = true; cancel();
         if (error.code === 'timeout') { snapshot.htmlLimited = 'time'; controller.close(); }
@@ -102,7 +103,7 @@ function streamingBody(response, limit, signal, snapshot) {
     },
     cancel() { finished = true; cancel(); },
   });
-  return { body, cancel };
+  return { body, cancel, complete: () => finished };
 }
 
 async function withTimeoutConsumer(promise, signal, snapshot) {
@@ -314,7 +315,7 @@ async function inspectGuides({ url, fetchBounded, signal }) {
   }
 }
 
-async function inspectPolicies({ url, links, fetchBounded, signal, Rewriter }) {
+export async function inspectPolicies({ url, links, fetchBounded, signal, Rewriter, kinds = ['shipping', 'returns'] }) {
   const result = { shipping: { state: 'unknown' }, returns: { state: 'unknown' } };
   const targets = new Map();
   for (const link of links || []) {
@@ -323,7 +324,7 @@ async function inspectPolicies({ url, links, fetchBounded, signal, Rewriter }) {
     if (target.origin !== url.origin || target.href === url.href || target.search) continue;
     const name = `${link.text} ${target.pathname}`.toLowerCase();
     for (const [kind, pattern] of [['shipping', /\b(?:shipping|delivery)\b/], ['returns', /\b(?:returns?|refunds?)\b/]]) {
-      if (pattern.test(name) && result[kind].state === 'unknown') {
+      if (kinds.includes(kind) && pattern.test(name) && result[kind].state === 'unknown') {
         result[kind] = { state: 'failed', url: target.href };
         if (!targets.has(target.href)) targets.set(target.href, []);
         targets.get(target.href).push(kind);
@@ -356,15 +357,73 @@ async function inspectPolicies({ url, links, fetchBounded, signal, Rewriter }) {
   } finally { clearTimeout(timer); signal.removeEventListener('abort', abort); }
 }
 
+// Inspect optional supporting resources without fetching the product document.
+// The supplied fetchBounded transport owns the network boundary and deadline.
+export async function inspectSupportingResources(snapshot, { fetchBounded, signal, maxRobotsBytes = DEFAULTS.maxRobotsBytes, observeSitemap = true, observeGuides = true, HTMLRewriter } = {}) {
+  if (typeof fetchBounded !== 'function' || !signal || !Number.isSafeInteger(maxRobotsBytes) || maxRobotsBytes < 1) throw failure('invalid_limits', 'Invalid supporting resource transport or limits');
+  const url = checkedUrl(snapshot.url);
+  const budget = { work: 0 };
+  const options = { observeSitemap, observeGuides, HTMLRewriter };
+  // Robots is optional evidence and has its own short deadline within the
+  // overall retrieval deadline. It never controls which resources are fetched.
+  const robotsUrl = new URL('/robots.txt', url);
+  const optional = new AbortController();
+  const abortRobots = () => optional.abort();
+  signal.addEventListener('abort', abortRobots, { once: true });
+  if (signal.aborted) abortRobots();
+  const robotsTimer = setTimeout(abortRobots, 500);
+  let policy = null, declarations = [], httpStatus = null, missingPolicy = false;
+  try {
+    const robotsResponse = await fetchBounded(robotsUrl, optional.signal);
+    httpStatus = robotsResponse.status;
+    missingPolicy = httpStatus === 404 || httpStatus === 410;
+    if (missingPolicy || httpStatus !== 200 || !/^text\/plain(?:\s*;|\s*$)/i.test(robotsResponse.headers.get('content-type') || '')) discard(robotsResponse);
+    else {
+      const text = await boundedResponse(robotsResponse, maxRobotsBytes, optional.signal, { fatal: true });
+      if (options.observeSitemap === true) declarations = sitemapDeclarations(text);
+      try { policy = parseRobots(text); } catch { /* Unverified policy remains unmeasured. */ }
+    }
+  } catch { /* Optional evidence must not fail a completed page retrieval. */ }
+  finally {
+    clearTimeout(robotsTimer);
+    signal.removeEventListener('abort', abortRobots);
+  }
+  const observations = scoredBots.map(bot => {
+    let status = 'not_measured';
+    if (missingPolicy && bot.robots.missingFilePolicy === 'allow') status = 'allowed';
+    else if (policy !== null && bot.robots.respectsRules === true) {
+      try { status = robotsAllowed(policy, url, bot.userAgentToken, budget) ? 'allowed' : 'disallowed'; }
+      catch (error) { if (error.code !== 'robots_unknown' && !(error instanceof RangeError)) throw error; }
+    }
+    return { botId: bot.id, status };
+  });
+  snapshot.crawlerPolicy = { version: crawlers.version, url: robotsUrl.toString(), httpStatus, observations };
+  if (options.observeSitemap === true) {
+    try { const html = snapshot.extracted?.productHtml;
+      const associated = html?.structuredRecords?.filter(item=>item.complete && item.record?.['@type']==='Product' &&
+        typeof item.record.name==='string' && item.record.name.trim().replace(/\s+/g,' ')===html.identity?.mainH1);
+      const productPartition = html?.complete === true && html.platform === 'bigcommerce.stencil' && associated?.length === 1;
+      snapshot.sitemap = await inspectSitemap({ url, declarations, fetchBounded, signal, productPartition }); }
+    catch { /* Optional evidence must not fail a completed page retrieval. */ }
+  }
+  if (options.observeGuides === true) {
+    try { snapshot.guides = await inspectGuides({ url, fetchBounded, signal }); }
+    catch { snapshot.guides = { llms: null, agents: null }; }
+  }
+  if (options.observeGuides === true && snapshot.extracted?.productHtml) {
+    snapshot.policies = await inspectPolicies({ url, links: snapshot.extracted.productHtml.discoveryLinks, fetchBounded, signal, Rewriter: options.HTMLRewriter || globalThis.HTMLRewriter });
+  }
+  return snapshot;
+}
+
 export async function retrieve(input, options = {}) {
   const { egress, maxBytes, maxStreamBytes, maxRobotsBytes, timeoutMs, maxRedirects } = { ...DEFAULTS, ...options };
   if (!egress || typeof egress.fetch !== 'function') throw failure('egress_required', 'Trusted public-network egress required');
   for (const n of [maxBytes, maxStreamBytes, maxRobotsBytes, timeoutMs]) if (!Number.isSafeInteger(n) || n < 1) throw failure('invalid_limits', 'Limits must be positive integers');
-  if (!Number.isSafeInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10) throw failure('invalid_limits', 'Invalid redirect limit');
+  if (!Number.isSafeInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10 || (options.captureHtml === true && (!options.consumeHtml || maxStreamBytes > DEFAULTS.maxStreamBytes))) throw failure('invalid_limits', 'Invalid redirect or capture limit');
   let url = checkedUrl(input);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const budget = { work: 0 };
   const fetchBounded = async (target, signal = controller.signal) => {
     try {
       const pending = Promise.resolve(egress.fetch(target.toString(), { method: 'GET', redirect: 'manual', headers: { 'user-agent': 'AEOAuditBot/1.0', accept: 'text/html,text/plain;q=0.9' }, signal }));
@@ -391,61 +450,20 @@ export async function retrieve(input, options = {}) {
       const snapshot = { url: url.toString(), status: response.status, contentType, body };
       if (options.consumeHtml) {
         snapshot.htmlLimited = null;
-        const streaming = streamingBody(response, maxStreamBytes, controller.signal, snapshot);
+        const captured = options.captureHtml === true ? [] : null;
+        const streaming = streamingBody(response, maxStreamBytes, controller.signal, snapshot, captured);
         snapshot.body = streaming.body;
         try { snapshot.extracted = await withTimeoutConsumer(Promise.resolve().then(() => options.consumeHtml(snapshot)), controller.signal, snapshot); }
-        finally { streaming.cancel(); }
+        finally { if (!streaming.complete()) snapshot.htmlLimited ||= 'bytes'; streaming.cancel(); }
         delete snapshot.body;
-      }
-      // Robots is optional evidence and has its own short deadline within the
-      // overall retrieval deadline. It never controls which resources are fetched.
-      const robotsUrl = new URL('/robots.txt', url);
-      const optional = new AbortController();
-      const abortRobots = () => optional.abort();
-      controller.signal.addEventListener('abort', abortRobots, { once: true });
-      if (controller.signal.aborted) abortRobots();
-      const robotsTimer = setTimeout(abortRobots, 500);
-      let policy = null, declarations = [], httpStatus = null, missingPolicy = false;
-      try {
-        const robotsResponse = await fetchBounded(robotsUrl, optional.signal);
-        httpStatus = robotsResponse.status;
-        missingPolicy = httpStatus === 404 || httpStatus === 410;
-        if (missingPolicy || httpStatus !== 200 || !/^text\/plain(?:\s*;|\s*$)/i.test(robotsResponse.headers.get('content-type') || '')) discard(robotsResponse);
-        else {
-          const text = await boundedResponse(robotsResponse, maxRobotsBytes, optional.signal, { fatal: true });
-          if (options.observeSitemap === true) declarations = sitemapDeclarations(text);
-          try { policy = parseRobots(text); } catch { /* Unverified policy remains unmeasured. */ }
+        if (captured) {
+          const size = captured.reduce((total, chunk) => total + chunk.byteLength, 0);
+          snapshot.rawHtml = new Uint8Array(size);
+          let offset = 0;
+          for (const chunk of captured) { snapshot.rawHtml.set(chunk, offset); offset += chunk.byteLength; }
         }
-      } catch { /* Optional evidence must not fail a completed page retrieval. */ }
-      finally {
-        clearTimeout(robotsTimer);
-        controller.signal.removeEventListener('abort', abortRobots);
       }
-      const observations = scoredBots.map(bot => {
-        let status = 'not_measured';
-        if (missingPolicy && bot.robots.missingFilePolicy === 'allow') status = 'allowed';
-        else if (policy !== null && bot.robots.respectsRules === true) {
-          try { status = robotsAllowed(policy, url, bot.userAgentToken, budget) ? 'allowed' : 'disallowed'; }
-          catch (error) { if (error.code !== 'robots_unknown' && !(error instanceof RangeError)) throw error; }
-        }
-        return { botId: bot.id, status };
-      });
-      snapshot.crawlerPolicy = { version: crawlers.version, url: robotsUrl.toString(), httpStatus, observations };
-      if (options.observeSitemap === true) {
-        try { const html = snapshot.extracted?.productHtml;
-          const associated = html?.structuredRecords?.filter(item=>item.complete && item.record?.['@type']==='Product' &&
-            typeof item.record.name==='string' && item.record.name.trim().replace(/\s+/g,' ')===html.identity?.mainH1);
-          const productPartition = html?.complete === true && html.platform === 'bigcommerce.stencil' && associated?.length === 1;
-          snapshot.sitemap = await inspectSitemap({ url, declarations, fetchBounded, signal: controller.signal, productPartition }); }
-        catch { /* Optional evidence must not fail a completed page retrieval. */ }
-      }
-      if (options.observeGuides === true) {
-        try { snapshot.guides = await inspectGuides({ url, fetchBounded, signal: controller.signal }); }
-        catch { snapshot.guides = { llms: null, agents: null }; }
-      }
-      if (options.observeGuides === true && snapshot.extracted?.productHtml) {
-        snapshot.policies = await inspectPolicies({ url, links: snapshot.extracted.productHtml.discoveryLinks, fetchBounded, signal: controller.signal, Rewriter: options.HTMLRewriter || globalThis.HTMLRewriter });
-      }
+      await inspectSupportingResources(snapshot, {fetchBounded, signal:controller.signal, maxRobotsBytes, observeSitemap:options.observeSitemap === true, observeGuides:options.observeGuides === true, HTMLRewriter:options.HTMLRewriter});
       return snapshot;
     }
   } finally { clearTimeout(timer); }
@@ -458,7 +476,7 @@ export async function extract(snapshot, options = {}) {
   const result = { title: '', description: '', headings: [], canonical: '', jsonLd: [], coverage: { html: true, bodyText: false, usable: false, visibility: 'unknown', jsonLdTruncated: false } };
   const maxItems = 100, maxText = 8192;
   const rewriter = new Rewriter();
-  const productAccumulator = productHtmlAccumulator(rewriter);
+  const productAccumulator = productHtmlAccumulator(rewriter, { keyed: options.keyed === true });
   // Keep identity evidence independent from the legacy, per-text-node fields.
   // Element end callbacks are required so nested text nodes form one complete value.
   result.labelEvidence = { title: null, mainH1: null };
@@ -555,6 +573,17 @@ export async function extract(snapshot, options = {}) {
     result.labelEvidence = { ...result.productHtml.identity };
     result.title = result.productHtml.identity.title || '';
     result.coverage.usable ||= result.productHtml.blocks.length > 0 || result.productHtml.headings.length > 0;
+  }
+  // An exact interstitial heading (or title when no heading exists) is not a
+  // product. Require complete, unambiguous markup inspection so a real Product
+  // with the same name or URL is never rejected by this heuristic.
+  const heading = result.productHtml.identity?.mainH1;
+  const label = (heading || result.productHtml.identity?.title || '').normalize('NFKC').replace(/[’‘]/g, "'").trim();
+  const interstitial = /^(?:we(?:'re| are) working on it|under maintenance|site (?:is )?under maintenance|access denied|checking your browser|just a moment)[.!…]*$/i.test(label);
+  if (interstitial && !snapshot.htmlLimited) {
+    const schema = inspectProductSchema(snapshot, result);
+    if (schema.complete && !schema.product && !schema.ambiguous && !schema.malformed)
+      result.coverage.usable = false;
   }
   return result;
 }
