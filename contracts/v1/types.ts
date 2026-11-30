@@ -1,3 +1,5 @@
+import type { AuditProgress } from '../progress.mjs'
+
 // The backend owns this proposed wire contract. Keep frontend view models separate.
 export type AssessmentStatus = 'pending' | 'complete' | 'incomplete' | 'unable_to_assess'
 export type CheckStatus = 'measured' | 'not_measured' | 'not_applicable'
@@ -23,7 +25,7 @@ export interface Evidence {
   excerpt: string
 }
 
-export interface Subcheck {
+export interface CheckComponent {
   id: string
   maxPoints: number
   availablePoints?: number
@@ -32,7 +34,12 @@ export interface Subcheck {
   points: number | null
   evidenceIds: string[]
   reason: string | null
-  components?: Array<Omit<Subcheck, 'components' | 'presentation'>>
+}
+
+export interface Subcheck extends CheckComponent {
+  // Supplied by rubric 3.0.0. An unresolved combined row can still have verified points.
+  earnedPoints?: number
+  components?: CheckComponent[]
   presentation?: { name: string; description: string; improve: string; fullCredit: string }
 }
 
@@ -89,11 +96,12 @@ export interface Assessment {
   id: string
   status: AssessmentStatus
   statusUrl: string
+  progress?: AuditProgress
   submittedUrl: string
   assessedUrl: string | null
   createdAt: string
-  completedAt: string | null
   checksCompletedAt?: string | null
+  completedAt: string | null
   expiresAt: string
   cache: { hit: boolean; validUntil: string | null }
   report: AuditReport | null

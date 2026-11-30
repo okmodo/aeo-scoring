@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-11-30",
+  "purpose": "Handoff snapshot; verify remote state before a release and update only with verified evidence.",
+  "github": {
+    "defaultBranch": "main",
+    "defaultBranchCommit": "f92ac892559777087df90e66cfeecdac29fc9fe9"
+  },
+  "frontend": {
+    "platform": "Cloudflare Pages",
+    "project": "aeo-scoring-preview-20261105-kk7",
+    "pagesBranchLabel": "main",
+    "sourceCommit": "216100b5d936c6818c62d639a8e45d8017c7d1b1",
+    "note": "The Pages branch label does not identify the GitHub source branch.",
+    "deploymentId": "acf16e6e-32f0-4bf2-b404-d9f7ab348060"
+  },
+  "backend": {
+    "platform": "Cloudflare Workers",
+    "worker": "aeo-audit-public-20261105",
+    "versionId": "10801460-4421-4e2a-b704-e37cfd63e104",
+    "sourceCommit": "ee5d6622e8f92efd3fbdab7d289562c7b1892b6b",
+    "bindingInventory": "Verify live bindings and settings before any authorized release; checked-in configuration is not a complete inventory.",
+    "latestSchemaMigrationInRelease": "0015-audit-check-results.sql"
+  },
+  "reconciliation": {
+    "prTarget": "main",
+    "releaseSourceCommit": "ee5d6622e8f92efd3fbdab7d289562c7b1892b6b",
+    "cleanupSourceCommit": "ce985d81d99efaf98f1036323c03988d11003abe",
+    "evaluationHistory": "Original branch histories retain source-bound receipts. Main retains test-supporting archival payloads."
+  },
+  "ownership": {
+    "contract": "Backend owns routes, response shape and contracts/v1 fixtures; frontend owns presentation and adapters. Coordinate shared changes.",
+    "release": "Operator verifies reviewed source, deployment state, bindings and migration history before an authorized release."
+  },
+  "archivedProbes": [
+    {
+      "path": "backend/open-rubric-exit.mjs",
+      "sourceCommit": "0d3137f0790c56e98ad5446f1ee2144d0b9d63bc",
+      "status": "Do not touch service"
+    },
+    {
+      "path": "backend/stream-probe/",
+      "sourceCommit": "9b4f4c2cf1ac4aba36da99b4bf06891e6ae98b68",
+      "status": "Do not touch service"
+    },
+    {
+      "path": "backend/rollout-probe/",
+      "sourceCommit": "b7b38c7853017678161c1916c255c43c686f778a",
+      "status": "Do not touch service"
+    }
+  ]
+}

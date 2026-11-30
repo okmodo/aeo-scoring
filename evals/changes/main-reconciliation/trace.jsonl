@@ -1,0 +1,9 @@
+{"timestamp":"2026-11-30T22:20:42.795Z","tool":"npm","action":"npm run check","durationMs":7299,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:20:50.095Z","tool":"npm","action":"npm test","durationMs":8121,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:20:58.216Z","tool":"npm","action":"npm run test:exit","durationMs":219,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:20:58.436Z","tool":"npm","action":"npm run build","durationMs":603,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:20:59.039Z","tool":"npm","action":"npm run test:preview","durationMs":880,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:20:59.919Z","tool":"npm","action":"npm run test:feasibility","durationMs":3097,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:21:03.016Z","tool":"npm","action":"npm run test:queue-progress","durationMs":1048,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:21:04.065Z","tool":"npm","action":"npm run test:component-publication","durationMs":389,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:21:04.455Z","tool":"npm","action":"npm run test:backend","durationMs":34802,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}

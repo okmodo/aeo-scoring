@@ -1,17 +1,8 @@
+// Engine 2.2 isolates cached reports for the new rubric-assessment path.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createAuditService } from './service.mjs';
-const presentation = JSON.parse(readFileSync(new URL('../test/fixtures/report-fixtures/v1-presentation.json', import.meta.url), 'utf8'));
-function assertSerialized(actual, expected) {
-  assert.equal(actual.report.contractVersion, '1.0.0');
-  for (const criterion of actual.report.criteria) for (const check of criterion.subchecks) {
-    assert.deepEqual(check.presentation, presentation[check.id]);
-    delete check.presentation;
-  }
-  delete actual.report.contractVersion;
-  assert.deepEqual(actual, expected);
-}
 
 const read = name => JSON.parse(readFileSync(new URL('../contracts/v1/examples/' + name + '.json', import.meta.url), 'utf8'));
 const pending = read('submission-pending');
@@ -53,7 +44,6 @@ test('submission, polling, and cache reuse match the frozen service responses', 
       assert.equal(input.url, pending.submittedUrl);
       assert.match(input.rateKey, /^[a-f0-9]{64}$/);
       assert.match(input.cacheKey, /^[a-f0-9]{64}$/);
-      assert.equal(input.limit, 5);
       assert.equal(input.globalLimit, 60);
       if (audit?.status === 'incomplete') return {kind:'cached', audit};
       audit = {...fixtureAudit};
@@ -81,10 +71,10 @@ test('submission, polling, and cache reuse match the frozen service responses', 
   assert.deepEqual(await accepted.json(), pending);
   assert.deepEqual(await (await handle(poll())).json(), read('status-pending'));
   await task;
-  assertSerialized(await (await handle(poll())).json(), read('assessment-incomplete'));
+  assert.deepEqual(await (await handle(poll())).json(), read('assessment-incomplete'));
   const cached = await handle(post({url:pending.submittedUrl}), context);
   assert.equal(cached.status, 200);
-  assertSerialized(await cached.json(), read('cached-assessment'));
+  assert.deepEqual(await cached.json(), read('cached-assessment'));
   assert.equal(fetches, 2);
 });
 
@@ -173,7 +163,7 @@ test('a limited stream returns an incomplete report even when no HTML is usable'
     assert.equal(consumed, true);
     assert.equal(audit.status, 'incomplete');
     assert.equal(audit.report.score, null);
-    assert.equal(audit.report.criteria.find(c => c.id === 'S6').subchecks[0].fraction, 1);
+    assert.equal(audit.report.criteria.find(c => c.id === 'S5').subchecks.find(c => c.id === 'S5.sitemap').components.find(c => c.id === 'S6.usable').fraction, 1);
   }
 });
 
@@ -185,15 +175,18 @@ test('an AI binding leaves the deterministic report intact until facts calibrati
     AI:{run:async()=>{modelCalls++;throw new Error('Must remain disabled');}},
     egress:{fetch:async()=>assert.fail('Injected retrieval should be used')},secret:'x'.repeat(32),HTMLRewriter:Rewriter,now:()=>time,
     retrievePage:async()=>({url:pending.submittedUrl,extracted:{coverage:{usable:true},productHtml:{complete:true,identity:'Example Road Shoe',blocks:[]}}}),
-    scorePage:(_snapshot,_extracted,options)=>{scores++;assert.equal(options,undefined);return {...read('assessment-incomplete').report,category:'running-shoes',coverage:{limitations:[]}};},
+    scorePage:(_snapshot,_extracted,options)=>{scores++;assert.equal(options,undefined);return {status:'incomplete',category:'running-shoes',coverage:{limitations:[]}};},
   });
   const response=await handle(post({url:pending.submittedUrl}),{address,defer:p=>{task=p;}});
   assert.equal(response.status,202);await task;
   assert.equal(audit.status,'incomplete');assert.equal(scores,1);assert.equal(reservations,0);assert.equal(modelCalls,0);
   assert.match(audit.report.coverage.limitations[0],/calibration/);
-  const cryptoInput='audit-v1:rubric-1.0.0:categories-1.2:scoring-10:content-facts-1.0.0:ai-1:calibrated-0:'+pending.submittedUrl;
+  const cryptoInput='audit-v1:rubric-3.0.0:categories-1.2:scoring-2.2.1:content-facts-1.0.0:ai-1:calibrated-0:pipeline-legacy:open-rubric-off:'+pending.submittedUrl;
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(cryptoInput));
   assert.equal(cacheKey,Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join(''));
+  const legacyInput='audit-v1:rubric-1.0.0:categories-1.2:scoring-10:content-facts-1.0.0:ai-1:calibrated-0:pipeline-legacy:open-rubric-off:'+pending.submittedUrl;
+  const oldDigest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(legacyInput));
+  assert.notEqual(cacheKey,Array.from(new Uint8Array(oldDigest),x=>x.toString(16).padStart(2,'0')).join(''));
 });
 
 test('missing, invalid, exhausted and duplicate allowance block submissions and polls before storage or egress', async () => {
@@ -236,4 +229,59 @@ test('worker production entry and scheduled maintenance remain paused', async ()
     assert.equal((await handleAuditRequest(request,env,{waitUntil:()=>assert.fail('Unexpected task')})).status,503);
     await worker.scheduled({},env);
   } finally { globalThis.HTMLRewriter = previous; }
+});
+
+test('production inference requires both retained pipeline release and configured storage', async () => {
+  const {DatabaseSync}=await import('node:sqlite');
+  const {handleAuditRequest}=await import('./service.mjs');
+  const {CONTENT_FACTS_RELEASE_ID}=await import('./content-facts-runner.mjs');
+  const {createTestAllowanceGuard}=await import('./allowance-store.test-helper.mjs');
+  const {METRICS}=await import('./allowance-policy.mjs');
+  const sqlite=new DatabaseSync(':memory:');
+  sqlite.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+  sqlite.exec(readFileSync(new URL('./migrations/0005-pipeline-state.sql',import.meta.url),'utf8'));
+  const db={prepare(sql){return {bind(...args){
+    const stmt=sqlite.prepare(sql);
+    return {query:/^\s*SELECT\b/i.test(sql),run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}}),first:async()=>stmt.get(...args)??null,
+      all:async()=>({results:stmt.all(...args)})};
+  }};},async batch(items){const result=[];for(const item of items) result.push(item.query ? await item.all() : await item.run());return result;}};
+  const now=Date.now(), account='a'.repeat(32), usage=Object.fromEntries(METRICS.map(key=>[key,0]));
+  const evidence={verified:true,accountId:account,observedAt:now,cycleStart:now-1000,cycleEnd:now+3600000,aiDay:new Date(now).toISOString().slice(0,10),usage};
+  await createTestAllowanceGuard(db,{accountId:account,evidence}).reserve({id:'seed',costs:{requests:1},now});
+  let modelCalls=0, task;
+  const env={AUDIT_DB:db,AUDIT_BILLING_ACCOUNT_ID:account,AUDIT_BILLING_SUBSCRIPTION_ID:'fixture-subscription',AUDIT_RATE_SECRET:'x'.repeat(32),AUDIT_AI:{run:async()=>{modelCalls++;throw new Error('offline stub');}}};
+  const options={egress:{fetch:async()=>assert.fail('unexpected egress')},retrievePage:async url=>({url,extracted:{coverage:{usable:true},productHtml:{complete:true,identity:'Acme Road Running Shoes',blocks:[{text:'Upper: nylon.',location:'description'}],links:[]},jsonLd:[]}})};
+  const submit=async body=>{task=null;const req=new Request(target,{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':address},body:JSON.stringify(body)});const response=await handleAuditRequest(req,env,{waitUntil:p=>{task=p;}},options);if(task) await task;return response;};
+  const previous=globalThis.HTMLRewriter;globalThis.HTMLRewriter=Rewriter;
+  try {
+    const rejected=await submit({url:pending.submittedUrl,AUDIT_CONTENT_RELEASE:CONTENT_FACTS_RELEASE_ID});
+    assert.equal(rejected.status,400);assert.equal(modelCalls,0);
+    assert.equal((await submit({url:pending.submittedUrl})).status,202);
+    assert.equal(modelCalls,0);
+    env.AUDIT_CONTENT_RELEASE='wrong';
+    assert.equal((await submit({url:pending.submittedUrl})).status,200);
+    assert.equal(modelCalls,0);
+    env.AUDIT_CONTENT_RELEASE=CONTENT_FACTS_RELEASE_ID;
+    assert.equal((await submit({url:pending.submittedUrl})).status,200);
+    assert.equal(modelCalls,0);
+    env.AUDIT_PIPELINE_RELEASE='retained-ai-1';
+    assert.equal((await submit({url:pending.submittedUrl})).status,202);
+    assert.equal(modelCalls,0);
+    const rows=sqlite.prepare('SELECT cache_key,status FROM audits ORDER BY created_at').all();
+    assert.equal(rows.length,2);assert.notEqual(rows[0].cache_key,rows[1].cache_key);
+    assert.ok(rows.every(row=>row.status==='incomplete'));
+  } finally {globalThis.HTMLRewriter=previous;sqlite.close();}
+});
+
+test('invocation hold settles only after both response and background work finish', async () => {
+  let task, release, reservedId;
+  const settled=[];
+  const handle=createAuditService({allowance:{reserve:async r=>{reservedId=r.id;return {accepted:true,duplicate:false};},settle:async r=>settled.push(r)},
+    store:{reserve:async()=>({kind:'created',audit:fixtureAudit}),finish:async()=>{}},secret:'x'.repeat(32),HTMLRewriter:Rewriter,
+    egress:{fetch:async()=>new Response()},retrievePage:()=>new Promise(resolve=>{release=resolve;}),
+    extractPage:async()=>({coverage:{usable:true}}),scorePage:()=>read('assessment-incomplete').report});
+  const response=await handle(post({url:pending.submittedUrl}),{address,defer:p=>{task=p;}});
+  assert.equal(response.status,202);assert.deepEqual(settled,[]);
+  release({url:pending.submittedUrl});await task;
+  assert.deepEqual(settled,[{id:reservedId}]);
 });

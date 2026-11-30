@@ -1,5 +1,5 @@
 import { availablePointsForCheck, getTestCopy, validateReport, type TestCopy } from '../../contracts/report-contract.mjs'
-import type { Assessment, AuditReport, Evidence, Subcheck } from '../../contracts/v1/types'
+import type { Assessment, AuditReport, CheckComponent, Evidence, Subcheck } from '../../contracts/v1/types'
 
 type ExtendedSubcheck = Subcheck & { earnedPoints?: number; availablePoints?: number; exclusion?: string | null; presentation?: TestCopy }
 export type CheckDetail = {
@@ -18,6 +18,7 @@ export type CheckDetail = {
   evidence: Evidence[]
   missingEvidenceIds: string[]
   fullCredit: string | null
+  components: (CheckComponent & { evidence: Evidence[]; missingEvidenceIds: string[] })[]
 }
 export type FixDetail = {
   id: string
@@ -84,6 +85,7 @@ export function buildLiveReportModel(assessment: Assessment): LiveReportModel {
       maxPoints: check.maxPoints, availablePoints: check.availablePoints ?? availablePointsForCheck(report, check.id), fraction: check.fraction,
       reason: check.reason, exclusion: check.exclusion ?? null, ...resolved,
       fullCredit: copy.fullCredit,
+      components: (check.components ?? []).map(component => ({ ...component, ...resolve(component.evidenceIds) })),
     }
   }))
   const checkById = new Map(checks.map(check => [check.id, check]))

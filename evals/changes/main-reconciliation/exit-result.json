@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "changeId": "main-reconciliation",
+  "sourceDigest": "a6aa0ae403a8ac2f3282dfec7529a022d7827e66f49b2041353c72c1561c2c26",
+  "kind": "fresh-agent",
+  "priorConversationProvided": false,
+  "status": "passed",
+  "agentId": "/root/main_fresh",
+  "exportSha256": "9b28c746d3204292d8d6af0781f82b8fd2be3009176a67272fb6e415a4e8eb92",
+  "interruptionPoint": "Exported the reconciled source and current main base after implementation and before independent onboarding.",
+  "observedContinuation": "A fresh Terra agent checked out b069b1e from the bundle, found main as the PR target and identified both recorded releases from README and handoff. Node 24 offline install passed, queue progress 8/8 and component publication 6/6.",
+  "limitations": "The Git bundle required explicitly selecting the feature ref. Offline queue and publication tests use fixtures and local SQLite and do not access production."
+}

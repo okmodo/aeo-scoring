@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "task": "Make main the canonical source for the current application and cleanup.",
+  "state": "Reconciled from reviewed cleanup source ce985d8 and current main f92ac89. The feature branch targets main. No production change.",
+  "decisions": ["Import source as one reviewed transition, preserving main-only historical records and the original release evaluation history at its pinned commit.", "Retain supporting archived test and replay payloads without importing stale plan or run receipts.", "Stage automatic deployment in a distinct change after validating the canonical application source."],
+  "constraints": ["Keep CI and its plan gate, runtime settings, migrations and production unchanged."],
+  "completed": ["Reconciled the deployed backend and frontend implementation with main and carried forward the reviewed component cleanup and metadata."],
+  "remaining": ["Confirm a fresh checkout can discover the canonical PR target, recorded releases, and exercise the offline app."],
+  "resumeCommands": ["npm ci --ignore-scripts --no-audit --no-fund", "npm run test:queue-progress", "npm run test:component-publication", "npm run test:backend"]
+}
