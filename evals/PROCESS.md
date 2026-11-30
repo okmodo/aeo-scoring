@@ -1,6 +1,6 @@
 # Standard evaluation for every PR
 
-Open or update a PR to run `.github/workflows/pr-evaluation.yml`. No path exemptions apply, including docs-only changes. CI executes the three mandatory commands and every additional task-plan command once, captures their actual outputs/durations, and validates task-specific, source-bound evaluation evidence. Protected main requires the named `PR evaluation` check. Project policy also requires independent technical review by an agent or human before merge; GitHub approval is not required. CI never automatically merges or deploys.
+Open or update a PR to run `.github/workflows/pr-evaluation.yml`. No path exemptions apply, including docs-only changes. CI executes the three mandatory commands and every additional task-plan command once, captures their actual outputs/durations, and validates task-specific, source-bound evaluation evidence. The named `PR evaluation` check is required by project policy. GitHub branch settings determine enforcement. Project policy also requires independent technical review by an agent or human before merge; GitHub approval is not required. CI never automatically merges or deploys.
 
 ## Before implementation
 
@@ -8,7 +8,7 @@ Copy `evals/templates/plan.json` to `evals/changes/<id>/plan.json`. Define outco
 
 ## Evidence produced by real commands
 
-Run `npm run evaluate -- --change <id> --base origin/main`. It executes named npm scripts without arbitrary shell expressions, records output hashes, command sequence, elapsed durations, return codes, source commit and content digest, plus `trace.jsonl`. Full command outputs remain under ignored `reports/` and hosted CI retains its own logs and artifact for seven days. The committed record explicitly says its trace covers evaluation commands only. Include a concise redacted development summary when the host cannot export a tool trace.
+Run `npm run evaluate -- --change <id> --base <base-ref>` using the PR’s actual target ref. For example, use `origin/codex/terra-gateway-payload` for a PR targeting that branch. It executes named npm scripts without arbitrary shell expressions, records output hashes, command sequence, elapsed durations, return codes, source commit and content digest, plus `trace.jsonl`. Full command outputs remain under ignored `reports/` and hosted CI retains its own logs and artifact for seven days. The committed record explicitly says its trace covers evaluation commands only. Include a concise redacted development summary when the host cannot export a tool trace.
 
 Do not claim the wrapper observed prior planning conversations, permissions, all tool calls, token use, costs, or subjective judgment. Null token/cost data means unavailable, never free or zero. Offline CI performs no paid API calls. Future agent-host trace imports must preserve provenance and redact sensitive material before publication. Record external side effects rather than assume a test's exit code proves none occurred.
 

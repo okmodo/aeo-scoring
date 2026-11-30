@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "task": "Align the evaluation guide with the actual PR target.",
+  "state": "Documentation matches AGENTS.md. CI and its evaluator were not changed.",
+  "decisions": ["Use the actual PR target instead of a hard-coded default branch in the documented command."],
+  "constraints": ["Retain project review policy and leave GitHub branch settings and production alone."],
+  "completed": ["Corrected the conflicting command found by the fresh handoff and clarified GitHub enforcement."],
+  "remaining": ["Confirm the instructions agree in a fresh checkout."],
+  "resumeCommands": ["npm run check"]
+}
