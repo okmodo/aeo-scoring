@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "main-reconciliation",
+  "task": "Make main the canonical application source by reconciling its history with both live releases and the reviewed repository cleanup.",
+  "scope": [".env.example", ".gitignore", "AGENTS.md", "README.md", "backend/**", "config/**", "contracts/**", "docs/**", "evals/**", "index.html", "package.json", "scripts/**", "src/**", "test/**"],
+  "nonGoals": ["No deployment, production mutation, permanent credential setup, deployment automation, or branch protection changes in this PR. Keep historic evaluation plans and receipts at their original commits."],
+  "outcomes": [{"id":"O1","description":"Main covers the active frontend, backend and cleanup source with the current report contract and existing operational limits.","verification":"automated","evidence":"Source comparison, offline app build, report and backend tests."}],
+  "process": [{"id":"P1","description":"Use a separately planned and source-bound import that leaves historic plans and CI enforcement intact.","verification":"human","evidence":"Pinned source snapshots, CI, fresh handoff test and independent review."}],
+  "styleEfficiency": [{"id":"E1","description":"Avoid unrelated runtime edits and make the main branch and archived history easy to find.","verification":"human","evidence":"Scoped source comparison and entry-point documentation."}],
+  "commands": ["npm run check", "npm test", "npm run test:exit", "npm run build", "npm run test:preview", "npm run test:feasibility", "npm run test:queue-progress", "npm run test:component-publication", "npm run test:backend"],
+  "exitTest": {"required":true,"reason":"This changes the canonical branch and developer handoff source."}
+}
