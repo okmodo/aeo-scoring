@@ -11,3 +11,10 @@ reports/
 .playwright-cli/
 output/playwright/
 dist/
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*

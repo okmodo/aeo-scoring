@@ -1,21 +1,22 @@
 # AEO Scoring
 
-Public product-page AEO readiness assessment. A synthetic sample preview demonstrates the report experience; production assessment is not yet built.
+AEO Scoring assesses public product pages against an answer-engine optimization rubric. The React/Vite frontend submits audits to a Cloudflare Worker; the backend retrieves and assesses pages and returns a report with evidence, scores and limitations. Reports can be incomplete when a check cannot be measured.
 
-Open **AEO Scoring Vault** as a folder vault in Obsidian, then start with [AEO Scoring Project Specification](AEO%20Scoring%20Vault/AEO%20Scoring%20Project%20Specification.md).
+Start with [the repository handoff](docs/repository-handoff.md) for deployed versions, architecture, safe operating boundaries and ownership. The [project specification](AEO%20Scoring%20Vault/AEO%20Scoring%20Project%20Specification.md) and linked vault notes describe the product and rubric. The [live site](https://aeo-scoring-preview-20261105-kk7.pages.dev/) is a deployed environment, not proof that this checkout matches it.
 
-The vault contains atomic linked notes for the 100-point rubric, report experience, assignable priority fixes, recovery calculations, sources, and open decisions. It is independent of BCAG.
+## Local development
 
-Both structure and content scoring are required for the first public release. The agreed frontend is Vite with React and TypeScript; hosting is constrained to Cloudflare free-tier usage.
+Use Node 24 (`.node-version`). From the repository root:
 
-## Standard PR evaluation
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+npm test
+npm run test:exit
+npm run build
+npm run test:queue-progress
+```
 
-Every PR runs offline evaluation and requires green CI plus independent review before merge. Start with [AGENTS.md](AGENTS.md) and [the evaluation process](evals/PROCESS.md). Use Node 24, run `npm ci --ignore-scripts --no-audit --no-fund`, then `npm run check`, `npm test`, and `npm run test:exit`. Commit task-specific success criteria before implementing; capture current evidence with `npm run evaluate -- --change <id> --base origin/main`. No Cloudflare deployment or paid model calls run in CI.
+The queue progress test runs a fictional audit through the local service, SQLite and the frontend without Cloudflare credentials. For backend tests, run `npm run test:backend`; this installs the locked backend dependencies. These commands do not deploy or make paid model calls. See [AGENTS.md](AGENTS.md) and [the evaluation process](evals/PROCESS.md) before making changes. The example environment file contains placeholders only; do not commit credentials.
 
-## Phase 1 foundations
-
-The versioned [rubric](config/rubric.v1.json), [initial category checklists](docs/category-templates.md), and [crawler registry](docs/crawler-policy.md) define scoring inputs. Run `npm run test:foundations` for frozen synthetic arithmetic and configuration checks. These examples are not live audits or human calibration; extraction, model evaluation and Cloudflare resource feasibility come next. See [scoring boundaries](docs/scoring-foundations.md).
-
-## Sample preview
-
-The [live sample preview](https://aeo-scoring-preview-20261105-kk7.pages.dev/) and [hosted preview documentation](docs/hosted-preview.md) show and explain the fictional 84.5-point report, local setup, deployment boundaries, and remaining feasibility gaps. Entered URLs are not fetched or assessed.
+The [24-check rubric](config/rubric.v3.mjs), [shared report contract](docs/shared-report-contract.md), and [API contract](contracts/v1/README.md) provide implementation context. Historical documents describe the state at their publication and may not describe the current deployment.

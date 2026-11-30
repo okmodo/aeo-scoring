@@ -40,6 +40,7 @@ export interface Subcheck extends CheckComponent {
   // Supplied by rubric 3.0.0. An unresolved combined row can still have verified points.
   earnedPoints?: number
   components?: CheckComponent[]
+  presentation?: { name: string; description: string; improve: string; fullCredit: string }
 }
 
 export interface Criterion {
@@ -64,6 +65,7 @@ export interface PriorityFix {
 export interface AuditReport {
   status: 'complete' | 'incomplete'
   rubricVersion: string
+  contractVersion?: '1.0.0'
   engineVersion?: string
   categoryVersion?: string
   category: string | null

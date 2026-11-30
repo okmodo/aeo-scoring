@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "task": "Reconcile the active repository source with main, retire confirmed diagnostic leftovers, and enable a developer handoff.",
+  "state": "Source reconciliation is based on the current backend release branch. Production is unchanged. Start at README.md.",
+  "decisions": [
+    "Carry forward current grouped earned scoring, guarded polling, component evidence and queue publication. Keep historic source-bound evaluation evidence at its original commits.",
+    "Remove the three confirmed historical diagnostic entry points and retain their exact source commits in the handoff docs.",
+    "Record verified deployment identities in a manifest and distinguish checked-in configuration from live binding state."
+  ],
+  "constraints": ["Use Node 24. No production calls, deploys, real audits, model calls, credential changes, default branch changes or cloud resource updates."],
+  "completed": ["Compared both Git histories and retained active main presentation behavior while preserving deployed runtime paths.", "Versioned the release metadata, local setup, contract ownership, diagnostic retirement pointers and page metadata."],
+  "remaining": ["Verify the checkout and trace a synthetic result from local SQLite through API and UI.", "Record fresh-agent evidence before opening the PR."],
+  "resumeCommands": ["npm ci --ignore-scripts --no-audit --no-fund", "npm run check", "npm run test:queue-progress", "npm run test:component-publication", "npm run test:report-contract"]
+}
