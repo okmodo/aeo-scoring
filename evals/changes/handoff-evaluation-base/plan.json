@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "handoff-evaluation-base",
+  "task": "Align evaluation documentation with the actual PR base identified in the fresh handoff.",
+  "scope": ["evals/PROCESS.md", "evals/changes/handoff-evaluation-base/**"],
+  "nonGoals": ["No CI, evaluator, branch protection, deployment or production changes."],
+  "outcomes": [{"id":"O1","description":"Evaluation instructions use the PR target consistently.","verification":"human","evidence":"Compare AGENTS.md and evals/PROCESS.md from the exported checkout."}],
+  "process": [{"id":"P1","description":"Keep the existing plan immutable and use a separately committed follow-up plan.","verification":"human","evidence":"Commit history and evaluation gate."}],
+  "styleEfficiency": [{"id":"E1","description":"Correct the one contradictory command and clarify enforcement in GitHub.","verification":"human","evidence":"Documentation diff."}],
+  "commands": ["npm run check"],
+  "exitTest": {"required":false,"reason":"This only aligns existing evaluator documentation. The parent repository handoff plan separately tests fresh continuation of this exact source."}
+}
