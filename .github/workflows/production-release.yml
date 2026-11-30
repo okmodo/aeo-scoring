@@ -35,6 +35,7 @@ jobs:
         run: node scripts/production/github.mjs
         env:
           GH_TOKEN: ${{ github.token }}
+          PRODUCTION_BASE_SHA: ${{ github.event.before }}
       - if: steps.verify-merge.outputs.eligible == 'true'
         name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -79,6 +80,7 @@ jobs:
         run: node scripts/production/release.mjs backend/public-deploy/.cloudflare/output/v0/workers/default/bundle dist
         env:
           GH_TOKEN: ${{ github.token }}
+          PRODUCTION_BASE_SHA: ${{ github.event.before }}
           AEO_CLOUDFLARE_ACCOUNT_ID: ${{ vars.AEO_CLOUDFLARE_ACCOUNT_ID }}
           AEO_WORKERS_DEPLOY_TOKEN: ${{ secrets.AEO_WORKERS_DEPLOY_TOKEN }}
           AEO_PAGES_DEPLOY_TOKEN: ${{ secrets.AEO_PAGES_DEPLOY_TOKEN }}
