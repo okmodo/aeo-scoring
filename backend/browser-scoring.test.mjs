@@ -45,9 +45,12 @@ test('frozen retained capture resumes deterministic assessment without another p
  const result=scoreAudit(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted});
  const historical=JSON.parse(read('./fixtures/browser-product/replay-report.json'));
  assert.equal(historical.engineVersion,'2.2.0');
- // Candidate preparation changes the release/cache revision only. Keep every
- // frozen score, finding, evidence reference and fix unchanged in this replay.
- assert.deepEqual(result,{...historical,engineVersion:'2.2.1'});
+ // Keep the original capture and report frozen. The current engine revised
+ // the syntax observation wording without changing its source or credit.
+ const evidence = historical.evidence.map(item => item.id === 'e1' ? {
+  ...item, excerpt: 'Recognized structured markup parses; inspected supported values have valid formats.',
+ } : item);
+ assert.deepEqual(result,{...historical,engineVersion:'2.2.1',evidence});
  assert.equal(result.status,'incomplete');assert.equal(result.score,null);
  assert.ok(input.snapshot.browser.renderedHtml.includes('Warm recycled fleece'));
  assert.ok(!input.rawHtml.includes('Warm recycled fleece'));
