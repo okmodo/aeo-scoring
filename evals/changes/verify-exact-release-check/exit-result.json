@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "changeId": "verify-exact-release-check",
+  "sourceDigest": "8981b195197e35f473e88fc22aa61dd737c96bb0aecb538059bac66c6b6e0822",
+  "kind": "fresh-agent",
+  "priorConversationProvided": false,
+  "status": "passed",
+  "agentId": "/root/release_proof_exit",
+  "exportSha256": "4d564fee200c459664cd760b0d75a5de56ebf68d6a7fbbc198001060dc2a4a00",
+  "interruptionPoint": "The first production workflow stopped when the completed PR run no longer exposed its pull_requests links. Exported that interruption and the verified repair source for independent continuation.",
+  "observedContinuation": "A fresh Terra agent checked out 12661dc from the bundle, ran all 18 release tests, recovered eligibility with empty run-level links from the exact successful required job, and verified rejection for a different PR number, target branch, or base SHA.",
+  "limitations": "The continuation uses mocked GitHub job metadata and makes no Cloudflare calls. The earlier real GitHub run confirms the missing links and the availability of attempt job metadata."
+}
