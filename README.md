@@ -15,8 +15,9 @@ npm test
 npm run test:exit
 npm run build
 npm run test:queue-progress
+npm run test:component-publication
 ```
 
-The queue progress test runs a fictional audit through the local service, SQLite and the frontend without Cloudflare credentials. For backend tests, run `npm run test:backend`; this installs the locked backend dependencies. These commands do not deploy or make paid model calls. See [AGENTS.md](AGENTS.md) and [the evaluation process](evals/PROCESS.md) before making changes. The example environment file contains placeholders only; do not commit credentials.
+The queue progress test runs a fictional audit through the local service and SQLite. The component publication tests verify persisted results and frontend rendering. Both run without Cloudflare credentials. For backend tests, run `npm run test:backend`; this installs the locked backend dependencies. These commands do not deploy or make paid model calls. See [AGENTS.md](AGENTS.md) and [the evaluation process](evals/PROCESS.md) before making changes. The example environment file contains placeholders only; do not commit credentials.
 
 The [24-check rubric](config/rubric.v3.mjs), [shared report contract](docs/shared-report-contract.md), and [API contract](contracts/v1/README.md) provide implementation context. Historical documents describe the state at their publication and may not describe the current deployment.
