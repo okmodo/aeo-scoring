@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "task": "Automatically release verified main commits to the existing Worker and Pages site.",
+  "state": "Push-to-main workflow and scoped deployment scripts are ready for independent review. The production services remain on their pre-cutover deployments.",
+  "decisions": [
+    "Verify actual main ref, originating merged PR and latest matching successful PR evaluation before releasing the exact commit.",
+    "Keep Cloudflare secrets in a GitHub environment restricted to main. Build before injecting secrets, preserve Worker version settings, and verify Pages activation.",
+    "Determine each affected service relative to its live source commit so retries and superseded releases handle partial progress. Migrations and configuration changes require the operator."
+  ],
+  "constraints": ["No production changes, credential exposure, schema writes, usage-limit modifications, provider calls or changes to unrelated services during review."],
+  "completed": ["Implemented the two Cloudflare adapters, merged-main verification, live-source selection, workflow and runbook. Mocked tests trace successful publication, stale commits and drift."],
+  "remaining": ["Verify an independent operator can resume a synthetic partially completed release, then review and land the two PRs in order.", "Install environment deployment credentials before the first authorized release. Verify that release by reading back both platforms."],
+  "resumeCommands": ["npm ci --ignore-scripts --no-audit --no-fund", "node --test test/production-*.test.mjs", "npm run check"]
+}

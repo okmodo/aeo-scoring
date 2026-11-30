@@ -1,0 +1,9 @@
+{
+  "repository": "okmodo/aeo-scoring",
+  "branch": "main",
+  "environment": "aeo-production",
+  "bootstrap": {
+    "worker": "ee5d6622e8f92efd3fbdab7d289562c7b1892b6b",
+    "pages": "216100b5d936c6818c62d639a8e45d8017c7d1b1"
+  }
+}
