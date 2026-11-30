@@ -1,0 +1,84 @@
+name: Production release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: aeo-production-main
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      eligible: ${{ steps.verify-merge.outputs.eligible }}
+    steps:
+      - name: Check out the merged main commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+      - id: verify-merge
+        name: Verify merged PR and successful PR evaluation
+        run: node scripts/production/github.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.verify-merge.outputs.eligible == 'true'
+        name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: steps.verify-merge.outputs.eligible == 'true'
+        name: Recheck the exact production source
+        run: npm run ci:checks
+        env:
+          EVALUATION_BASE: ${{ github.event.before }}
+      - if: steps.verify-merge.outputs.eligible == 'true'
+        name: Check the complete backend suite on main
+        run: npm run test:backend
+
+  deploy:
+    needs: verify
+    if: needs.verify.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: aeo-production
+    steps:
+      - name: Check out the verified commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+      - name: Build Pages assets
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Build Worker modules without deployment bindings
+        run: |
+          npm --prefix backend ci --ignore-scripts --no-audit --no-fund
+          cd backend/public-deploy
+          ../node_modules/.bin/vite build --config ../vite.config.mjs --minify oxc
+        env:
+          AEO_PUBLIC_AUDIT_DB_ID: 00000000-0000-4000-8000-000000000000
+      - name: Release affected services
+        run: node scripts/production/release.mjs backend/public-deploy/.cloudflare/output/v0/workers/default/bundle dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AEO_CLOUDFLARE_ACCOUNT_ID: ${{ vars.AEO_CLOUDFLARE_ACCOUNT_ID }}
+          AEO_WORKERS_DEPLOY_TOKEN: ${{ secrets.AEO_WORKERS_DEPLOY_TOKEN }}
+          AEO_PAGES_DEPLOY_TOKEN: ${{ secrets.AEO_PAGES_DEPLOY_TOKEN }}

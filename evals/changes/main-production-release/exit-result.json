@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "changeId": "main-production-release",
+  "sourceDigest": "86c03512f213c25f57836b79cfe1f630f53911a45607390f237a6795f16d9b53",
+  "kind": "fresh-agent",
+  "priorConversationProvided": false,
+  "status": "passed",
+  "agentId": "/root/main_automation_fresh",
+  "exportSha256": "934237f8eaf9f088cf2ec0d232007c996d2a0c1dc63cbe40fa215d0bfadb407c",
+  "interruptionPoint": "Ran the release coordinator against a synthetic journal until the Worker published and the Pages publication failed. Exported current source and the two simulated deployed commits.",
+  "observedContinuation": "The fresh agent checked out 946a879, passed all 17 offline release tests, and invoked the coordinator with the exported commits. Real target selection chose Pages only, which advanced to the candidate. Worker was already at the candidate and received zero writes.",
+  "limitations": "Mocked Cloudflare and Git history with synthetic source commits. The first live activation and deployment credentials are not exercised by this test."
+}

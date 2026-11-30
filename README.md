@@ -4,7 +4,7 @@ AEO Scoring assesses public product pages against an answer-engine optimization 
 
 Start with [the repository handoff](docs/repository-handoff.md) for deployed versions, architecture, safe operating boundaries and ownership. The [project specification](AEO%20Scoring%20Vault/AEO%20Scoring%20Project%20Specification.md) and linked vault notes describe the product and rubric. The [live site](https://aeo-scoring-preview-20261105-kk7.pages.dev/) is a deployed environment, not proof that this checkout matches it.
 
-Work from `main` and target `main` for application PRs. See the handoff for existing deployment commits and archived release work.
+Work from `main` and target `main` for application PRs. See the handoff for existing deployment commits and archived release work. The [production workflow](docs/production-release.md) releases verified merges to the affected services.
 
 ## Local development
 

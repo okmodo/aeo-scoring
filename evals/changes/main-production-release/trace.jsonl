@@ -1,0 +1,4 @@
+{"timestamp":"2026-11-30T22:30:40.061Z","tool":"npm","action":"npm run check","durationMs":7963,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:30:48.026Z","tool":"npm","action":"npm test","durationMs":8817,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:30:56.843Z","tool":"npm","action":"npm run test:exit","durationMs":237,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-11-30T22:30:57.081Z","tool":"npm","action":"npm run test:production-release","durationMs":164,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
