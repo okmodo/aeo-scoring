@@ -31,7 +31,7 @@ jobs:
           node-version-file: .node-version
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Execute required and task-specific checks with traces
+      - name: "Evaluate PR #${{ github.event.pull_request.number }} into ${{ github.event.pull_request.base.ref }} at ${{ github.event.pull_request.base.sha }}"
         run: npm run ci:checks
       - name: Validate every change and source-bound evidence
         run: npm run ci:gate

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "verify-exact-release-check",
+  "task": "Verify the exact merged-main PR and base using the successful GitHub Actions job even when its run-level PR links are empty.",
+  "scope": [".github/workflows/pr-evaluation.yml", ".github/workflows/production-release.yml", "scripts/production/github.mjs", "test/production-release.test.mjs", "docs/production-release.md", "evals/changes/verify-exact-release-check/**"],
+  "nonGoals": ["No Cloudflare release, permission or resource changes in PR CI, no relaxation of the required check, no change to usage limits."],
+  "outcomes": [{"id":"O1","description":"Recognize the proven PR check when run links are missing and reject a check from any other PR, base, head or workflow.","verification":"automated","evidence":"Frozen regression and GitHub CI verification."}],
+  "process": [{"id":"P1","description":"Explain the real rejected run and keep verification separate from deployment.","verification":"human","evidence":"Independent review and exact source run receipts."}],
+  "styleEfficiency": [{"id":"E1","description":"Reuse the required CI job and record its event identity without adding dependencies or broadening credentials.","verification":"human","evidence":"Scoped change and review."}],
+  "commands": ["npm run check","npm test","npm run test:exit","npm run test:production-release"],
+  "exitTest": {"required":true,"reason":"This changes the release verification boundary and recovery from a missing run-level PR link."}
+}

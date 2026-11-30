@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "task": "Recover exact PR verification after GitHub drops run-level PR links.",
+  "state": "The first production workflow stopped in GitHub verification before making Cloudflare requests. This change updates the release proof and the PR check that emits it.",
+  "decisions": ["Use job metadata from the exact successful evaluation attempt to bind the PR number, target and pre-merge main SHA.", "Corroborate the source with the exact PR head repository, branch and SHA, and deny incorrect or incomplete proof."],
+  "constraints": ["No production or usage-limit changes in the PR. Keep the same required check and Cloudflare deploy environment."],
+  "completed": ["Reproduced the empty pull_requests array from GitHub Actions run 46528646664 and verified that it refers to the merged PR #84 head."],
+  "remaining": ["Verify the revised check identity in hosted CI and exercise the repair from a fresh export.", "Complete the first live release after approval and installation of the two environment secrets."],
+  "resumeCommands": ["npm run test:production-release", "npm run check"]
+}

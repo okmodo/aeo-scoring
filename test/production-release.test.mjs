@@ -8,15 +8,18 @@ import { deploymentNeeded } from '../scripts/production/selection.mjs';
 const sha = 'a'.repeat(40);
 const head = 'b'.repeat(40);
 const prior = 'c'.repeat(40);
-const event = { sha, branch: 'refs/heads/main', repository: policy.repository, event: 'push' };
-const match = { number: 83, head: { sha: head }, base: { ref: 'main', repo: { full_name: policy.repository } } };
+const event = { sha, baseSha: prior, branch: 'refs/heads/main', repository: policy.repository, event: 'push' };
+const match = { number: 83, head: { sha: head, ref: 'codex/release', repo: { id: 13 } }, base: { ref: 'main', sha: prior, repo: { full_name: policy.repository } } };
 const pr = { ...match, merge_commit_sha: sha, merged_at: '2026-11-30T22:00:00Z' };
-const run = { status: 'completed', conclusion: 'success', event: 'pull_request', head_sha: head, pull_requests: [match] };
-function github({ branchHead = sha, pulls = [pr], runs = [run] } = {}) {
+const run = { id: 71, run_attempt: 1, head_branch: match.head.ref, head_repository: { id: 13 }, status: 'completed', conclusion: 'success', event: 'pull_request', head_sha: head, pull_requests: [match] };
+const proof = { name: 'Evaluate PR #83 into main at ' + prior, conclusion: 'success' };
+const job = { name: 'PR evaluation', conclusion: 'success', steps: [proof] };
+function github({ branchHead = sha, pulls = [pr], runs = [run], jobs = [job] } = {}) {
   return async path => {
     if (path === 'git/ref/heads/main') return { ref: 'refs/heads/main', object: { sha: branchHead } };
     if (path === 'commits/' + sha + '/pulls') return pulls;
     if (path === 'actions/workflows/pr-evaluation.yml/runs') return { workflow_runs: runs };
+    if (path === 'actions/runs/71/attempts/1/jobs') return { jobs };
     throw Error('Unexpected API endpoint');
   };
 }
@@ -26,6 +29,19 @@ test('requires an exact merged main PR with successful named PR workflow', async
   await assert.rejects(verifyMergedMain(github({ runs: [{...run, conclusion:'failure'},run] }), event), /No successful/);
   await assert.rejects(verifyMergedMain(github({ runs: [{...run, status:'in_progress'},run] }), event), /No successful/);
   await assert.rejects(verifyMergedMain(github({ runs: [{...run, pull_requests:[{...match, number:84}]}] }), event), /No successful/);
+});
+test('the successful job proves the exact PR and base even after GitHub drops its PR links', async () => {
+  const unlinked = {...run, pull_requests: []};
+  assert.deepEqual(await verifyMergedMain(github({runs:[unlinked]}), event), {eligible:true, pullRequest:83});
+  for (const name of [
+    'Evaluate PR #84 into main at ' + prior,
+    'Evaluate PR #83 into codex/release at ' + prior,
+    'Evaluate PR #83 into main at ' + head,
+  ]) {
+    await assert.rejects(verifyMergedMain(github({runs:[unlinked], jobs:[{...job,steps:[{...proof,name}]}]}), event), /did not prove/);
+  }
+  await assert.rejects(verifyMergedMain(github({runs:[{...unlinked,head_repository:{id:99}}]}), event), /No successful/);
+  await assert.rejects(verifyMergedMain(github({pulls:[{...pr,base:{...pr.base,sha:head}}]}), event), /not attributable/);
 });
 test('stale runs skip and untrusted events fail before consulting an API', async () => {
   assert.deepEqual(await verifyMergedMain(github({ branchHead: prior }), event), { eligible: false, reason: 'superseded' });
@@ -65,6 +81,8 @@ test('deployment credentials are separated from PR evaluation and only follow ve
   assert.match(workflow, /^on:\n  push:\n    branches: \[main\]/m);
   assert.match(workflow, /needs: verify\n    if: needs\.verify\.outputs\.eligible == 'true'\n[^\n]+\n[^\n]+\n    environment: aeo-production/);
   assert.match(workflow, /\nconcurrency:\n  group: aeo-production-main\n  cancel-in-progress: false\n\njobs:/);
+  assert.match(pr, /Evaluate PR #[^\n]+into[^\n]+base\.ref[^\n]+at[^\n]+base\.sha/);
+  assert.equal((workflow.match(/PRODUCTION_BASE_SHA:/g) ?? []).length, 2);
   assert.doesNotMatch(pr, /AEO_.*DEPLOY_TOKEN|production-release\.mjs/);
   for (const [, sha] of workflow.matchAll(/uses: [\w/-]+@([a-f0-9]+)/g)) assert.equal(sha.length, 40);
 });
