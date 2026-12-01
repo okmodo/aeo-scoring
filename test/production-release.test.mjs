@@ -113,3 +113,21 @@ test('resumes a partial release from the two live commits without repeating the 
   assert.deepEqual(calls, ['worker','pages','pages']);
   assert.equal(pages,sha);
 });
+
+test('manual rehearsal tests both credentials independently and redacts unexpected errors', async () => {
+  const workflow = readFileSync(new URL('../.github/workflows/deployment-credential-rehearsal.yml', import.meta.url),'utf8');
+  assert.match(workflow,/^on:\n  workflow_dispatch:\n/m);
+  assert.match(workflow,/github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow,/environment: aeo-production/);
+  assert.match(workflow,/group: aeo-production-main/);
+  const {runRehearsal} = await import('../scripts/production/rehearsal.mjs');
+  const auth='Cloudflare GET /pages/projects/example failed (HTTP 401, codes 10000)';
+  assert.deepEqual(await runRehearsal({
+    worker:async()=>({uploadedVersion:'inactive'}),
+    pages:async()=>{throw Error(auth);},
+  }),{worker:{passed:true,uploadedVersion:'inactive'},pages:{passed:false,detail:auth}});
+  assert.deepEqual(await runRehearsal({
+    worker:async()=>{throw Error('raw secret unexpectedly in an error');},
+    pages:async()=>({previewDeployment:'preview'}),
+  }),{worker:{passed:false,detail:'Rehearsal failed before verification'},pages:{passed:true,previewDeployment:'preview'}});
+});

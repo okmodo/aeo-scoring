@@ -34,3 +34,9 @@ The deployment stage checks that the commit is still the head of main before pub
 No paid model calls are made by the workflow. The Worker release preserves the 1,000 ms CPU cap and existing admission safeguards. Use the [repository handoff](repository-handoff.md) for current storage, runtime limits and archived release provenance.
 
 [GitHub Actions triggers](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows) · [Cloudflare Workers deployment permissions](https://developers.cloudflare.com/workers/authorization/workers/) · [Cloudflare Pages CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
+
+## Rehearse the deployment credentials
+
+Run **Deployment credential rehearsal** manually from the Actions tab on `main`. The workflow uses the same two environment secrets, builds and upload paths as the production release. It uploads a Worker version without activating it and publishes a Pages preview on a unique `credential-check-*` branch. Each service has its own result in the run summary. The workflow reads back the active Worker version and canonical Pages deployment to verify neither moved. The test artifacts remain in Cloudflare history, and no audit or AI work is started.
+
+When first introducing this workflow, put `[skip ci]` in the generated **merge commit message only** after the PR evaluation passes. This prevents the push-triggered production release for that introducing commit while leaving the new manual rehearsal available. Do not put it in the PR head commit.
