@@ -1,0 +1,9 @@
+{
+  "branch": "codex/aeo-vault-merge-snapshot",
+  "bundle": "repository.bundle",
+  "bundle_sha256": "a6da27471a3976ec149cdf1d85503122e8cec6e4732507b311a5ba682c334dfe",
+  "base_commit": "9cf56bdbef4ef71a2a6872d692016a6e6dfba814",
+  "source_commit": "59334325cf3a4b4b4f0b5d60ea7b10161cc1dee2",
+  "interruption": "The plan and verified GitHub snapshot are committed. The operational handoff still needs updating.",
+  "task": "From only this export and clean bundle clone, update the parent Repository handoff.md and its Source and release state.md child with the verified current main commit and PR 87 release outcome. Use the committed PR 87 Production Release receipt and snapshot as evidence. Distinguish successful GitHub verification and GitHub environment status from Cloudflare publication. Preserve historical recorded deployments as historical and link the current receipt. Use the original heading names for the parent. Do not access external services, alter other files, commit, or deploy. Check relevant paths and links, then report actual observations and limitations."
+}
