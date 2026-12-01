@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "changeId": "aeo-vault-second-brain",
+  "sourceCommit": "0e2c04e9044e515c122ccbec8e677061be421f8f",
+  "sourceDigest": "4818de5b740595cfff84f1c49a94fd53824fbe3e68857e4238c5e429a690c23f",
+  "kind": "fresh-agent",
+  "priorConversationProvided": false,
+  "status": "passed",
+  "agentId": "/root/vault_context_fresh_exit",
+  "exportSha256": "ef252aab15c1aca7676778629ef2900411092702e880fc59614623f0c053829c",
+  "bundleSha256": "c955977b3a5e8f4eef2c8767984cf48f0aec3c2a10bc61006f441396e07828b1",
+  "interruptedSourceCommit": "a229c2ac02fd5e391d85c3669c7ccd829b7ede74",
+  "recoveredArtifactSha256": "d24b130278ed8a5e9f7290350e7fe142836ada7f88a7a176348de0e5f63dfda8",
+  "interruptionPoint": "The corrected plan and documentation migration were committed. Start Here, the GitHub snapshot, draft reconciliation, and current evaluation remained pending.",
+  "observedContinuation": "A fresh agent with no inherited chat verified the bundle, cloned it into a new directory, recovered the base, plan-only commit, and migration checkpoint, and wrote Start Here as its sole source change. The note correctly routed scoring, incomplete and failed report semantics, Cloudflare authorization, and PR evidence. The agent checked 33 links and flagged the stale release runbook link and specification state. Both were corrected in the submitted tree, and the recovered note became the basis of the final Start Here.",
+  "commands": [
+    "git clone -b codex/aeo-vault-context repository.bundle /private/tmp/aeo-vault-context-fresh",
+    "npm run check",
+    "npm test",
+    "npm run test:exit",
+    "node --test backend/component-publication.test.mjs backend/queue-progress-contract.test.mjs"
+  ],
+  "limitations": "The continuation used Node 25.9.0. Repository check, 43 evaluation tests, three smoke tests, eight targeted tests, and direct frozen report assertions passed. The optional frontend contract command could not complete without Vite in the clean clone. The fresh agent did not install dependencies or contact external systems. Final author evaluation ran under Node 24.22.3. This record covers the interrupted checkpoint; the final digest binds it to the submitted evidence tree."
+}

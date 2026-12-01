@@ -1,10 +1,12 @@
 ---
 tags: [aeo-scoring, specification]
 updated: 2026-11-04
-status: agreed-planning
+status: historical
 ---
 
 # AEO S7 llms File
+
+> Original planning reference. For current scoring and report behavior, use the [[01 Specification/AEO Scoring Rubric - 24 Checks|24-check rubric]].
 
 S7 allocates 1 point and is labeled emerging practice.
 

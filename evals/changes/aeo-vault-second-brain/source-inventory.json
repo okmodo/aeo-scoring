@@ -1,0 +1,1234 @@
+{
+  "base": "28bda62ba57871ad982cfb55c8190d6bf52a2666",
+  "migrated": [
+    {
+      "source": "docs/ai-candidate-references.md",
+      "note": "AEO Scoring Vault/03 Implementation/Retained rubric candidate references.md",
+      "sections": []
+    },
+    {
+      "source": "docs/ai-schema-compatibility.md",
+      "note": "AEO Scoring Vault/03 Implementation/Provider schema compatibility.md",
+      "sections": []
+    },
+    {
+      "source": "docs/audit-queue.md",
+      "note": "AEO Scoring Vault/03 Implementation/Queued audit checkpoints.md",
+      "sections": [
+        {
+          "heading": "Activation checklist",
+          "note": "AEO Scoring Vault/03 Implementation/Queued audit checkpoints/Activation checklist.md"
+        },
+        {
+          "heading": "Verification",
+          "note": "AEO Scoring Vault/03 Implementation/Queued audit checkpoints/Verification.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/audit-service.md",
+      "note": "AEO Scoring Vault/03 Implementation/Audit service backend.md",
+      "sections": []
+    },
+    {
+      "source": "docs/automatic-html-preprocessing.md",
+      "note": "AEO Scoring Vault/03 Implementation/Automatic retained HTML preprocessing.md",
+      "sections": [
+        {
+          "heading": "Stored data and execution order",
+          "note": "AEO Scoring Vault/03 Implementation/Automatic retained HTML preprocessing/Stored data and execution order.md"
+        },
+        {
+          "heading": "Reduction and preservation",
+          "note": "AEO Scoring Vault/03 Implementation/Automatic retained HTML preprocessing/Reduction and preservation.md"
+        },
+        {
+          "heading": "Bounds, retries and retention",
+          "note": "AEO Scoring Vault/03 Implementation/Automatic retained HTML preprocessing/Bounds, retries and retention.md"
+        },
+        {
+          "heading": "Verification",
+          "note": "AEO Scoring Vault/03 Implementation/Automatic retained HTML preprocessing/Verification.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/browser-api-content.md",
+      "note": "AEO Scoring Vault/03 Implementation/Native Browser content capture.md",
+      "sections": [
+        {
+          "heading": "Usage accounting",
+          "note": "AEO Scoring Vault/03 Implementation/Native Browser content capture/Usage accounting.md"
+        },
+        {
+          "heading": "Deployment",
+          "note": "AEO Scoring Vault/03 Implementation/Native Browser content capture/Deployment.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/browser-product-retrieval.md",
+      "note": "AEO Scoring Vault/03 Implementation/Browser product retrieval.md",
+      "sections": [
+        {
+          "heading": "Capture and assessment",
+          "note": "AEO Scoring Vault/03 Implementation/Browser product retrieval/Capture and assessment.md"
+        },
+        {
+          "heading": "Cost controls",
+          "note": "AEO Scoring Vault/03 Implementation/Browser product retrieval/Cost controls.md"
+        },
+        {
+          "heading": "Build, review and rollout",
+          "note": "AEO Scoring Vault/03 Implementation/Browser product retrieval/Build, review and rollout.md"
+        },
+        {
+          "heading": "Native runtime compatibility and closure confirmation",
+          "note": "AEO Scoring Vault/03 Implementation/Browser product retrieval/Native runtime compatibility and closure confirmation.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/candidate-fact-validation.md",
+      "note": "AEO Scoring Vault/02 Research/R7 candidate-bound extraction validation.md",
+      "sections": [
+        {
+          "heading": "Algorithm and source preservation",
+          "note": "AEO Scoring Vault/02 Research/R7 candidate-bound extraction validation/Algorithm and source preservation.md"
+        },
+        {
+          "heading": "Frozen sequence and ceilings",
+          "note": "AEO Scoring Vault/02 Research/R7 candidate-bound extraction validation/Frozen sequence and ceilings.md"
+        },
+        {
+          "heading": "Gates",
+          "note": "AEO Scoring Vault/02 Research/R7 candidate-bound extraction validation/Gates.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/category-templates.md",
+      "note": "AEO Scoring Vault/03 Implementation/Category templates v1.md",
+      "sections": [
+        {
+          "heading": "Classification and scope",
+          "note": "AEO Scoring Vault/03 Implementation/Category templates v1/Classification and scope.md"
+        },
+        {
+          "heading": "C2 attributes",
+          "note": "AEO Scoring Vault/03 Implementation/Category templates v1/C2 attributes.md"
+        },
+        {
+          "heading": "C4 decision support and scoring homes",
+          "note": "AEO Scoring Vault/03 Implementation/Category templates v1/C4 decision support and scoring homes.md"
+        },
+        {
+          "heading": "Source context",
+          "note": "AEO Scoring Vault/03 Implementation/Category templates v1/Source context.md"
+        },
+        {
+          "heading": "Care guidance clarification in version 1.1",
+          "note": "AEO Scoring Vault/03 Implementation/Category templates v1/Care guidance clarification in version 1.1.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/cleaned-html-ai.md",
+      "note": "AEO Scoring Vault/03 Implementation/Direct AI review of retained cleaned HTML.md",
+      "sections": []
+    },
+    {
+      "source": "docs/cloudflare-cpu-benchmark-guide.md",
+      "note": "AEO Scoring Vault/02 Research/Cloudflare CPU benchmark preparation and evidence.md",
+      "sections": [
+        {
+          "heading": "Read-only checks made",
+          "note": "AEO Scoring Vault/02 Research/Cloudflare CPU benchmark preparation and evidence/Read-only checks made.md"
+        },
+        {
+          "heading": "Prerequisites and deployment boundary",
+          "note": "AEO Scoring Vault/02 Research/Cloudflare CPU benchmark preparation and evidence/Prerequisites and deployment boundary.md"
+        },
+        {
+          "heading": "Measurement query",
+          "note": "AEO Scoring Vault/02 Research/Cloudflare CPU benchmark preparation and evidence/Measurement query.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/cloudflare-feasibility.md",
+      "note": "AEO Scoring Vault/02 Research/Phase 2 Cloudflare feasibility — research, 2026-11-05.md",
+      "sections": [
+        {
+          "heading": "Account checks and gaps",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 Cloudflare feasibility — research, 2026-11-05/Account checks and gaps.md"
+        },
+        {
+          "heading": "Published free limits and constraints",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 Cloudflare feasibility — research, 2026-11-05/Published free limits and constraints.md"
+        },
+        {
+          "heading": "Candidate judge and bounds",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 Cloudflare feasibility — research, 2026-11-05/Candidate judge and bounds.md"
+        },
+        {
+          "heading": "Minimal experiment after plan and budget confirmation",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 Cloudflare feasibility — research, 2026-11-05/Minimal experiment after plan and budget confirmation.md"
+        },
+        {
+          "heading": "API discovery",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 Cloudflare feasibility — research, 2026-11-05/API discovery.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/cloudflare-live-experiment.md",
+      "note": "AEO Scoring Vault/02 Research/Cloudflare bounded synthetic experiment — 2026-11-05.md",
+      "sections": [
+        {
+          "heading": "AI request and validation",
+          "note": "AEO Scoring Vault/02 Research/Cloudflare bounded synthetic experiment — 2026-11-05/AI request and validation.md"
+        },
+        {
+          "heading": "Browser Run synthetic rendering",
+          "note": "AEO Scoring Vault/02 Research/Cloudflare bounded synthetic experiment — 2026-11-05/Browser Run synthetic rendering.md"
+        },
+        {
+          "heading": "Implications",
+          "note": "AEO Scoring Vault/02 Research/Cloudflare bounded synthetic experiment — 2026-11-05/Implications.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/complete-scoring-engine.md",
+      "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine.md",
+      "sections": [
+        {
+          "heading": "Evidence pipeline",
+          "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine/Evidence pipeline.md"
+        },
+        {
+          "heading": "Assessment rules",
+          "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine/Assessment rules.md"
+        },
+        {
+          "heading": "Earlier semantic inference budget",
+          "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine/Earlier semantic inference budget.md"
+        },
+        {
+          "heading": "Reports and actions",
+          "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine/Reports and actions.md"
+        },
+        {
+          "heading": "Verification and release boundaries",
+          "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine/Verification and release boundaries.md"
+        },
+        {
+          "heading": "Independently adjudicated full-report example",
+          "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine/Independently adjudicated full-report example.md"
+        },
+        {
+          "heading": "Replaying without deployment",
+          "note": "AEO Scoring Vault/03 Implementation/Product extraction and scoring engine/Replaying without deployment.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/content-facts-runtime.md",
+      "note": "AEO Scoring Vault/03 Implementation/Source-bound content facts and runtime validation.md",
+      "sections": []
+    },
+    {
+      "source": "docs/crawler-policy.md",
+      "note": "AEO Scoring Vault/03 Implementation/Crawler policy, version 1.0.0.md",
+      "sections": [
+        {
+          "heading": "S5 scoring and observations",
+          "note": "AEO Scoring Vault/03 Implementation/Crawler policy, version 1.0.0/S5 scoring and observations.md"
+        },
+        {
+          "heading": "Interpreting evidence",
+          "note": "AEO Scoring Vault/03 Implementation/Crawler policy, version 1.0.0/Interpreting evidence.md"
+        },
+        {
+          "heading": "Audit retrieval policy",
+          "note": "AEO Scoring Vault/03 Implementation/Crawler policy, version 1.0.0/Audit retrieval policy.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/evidence-slot-extraction.md",
+      "note": "AEO Scoring Vault/03 Implementation/Direct evidence slots.md",
+      "sections": []
+    },
+    {
+      "source": "docs/explicit-configuration-extraction.md",
+      "note": "AEO Scoring Vault/03 Implementation/Hybrid extraction of explicit selected choices.md",
+      "sections": []
+    },
+    {
+      "source": "docs/final-grader-runtime.md",
+      "note": "AEO Scoring Vault/03 Implementation/Final grader runtime identity.md",
+      "sections": []
+    },
+    {
+      "source": "docs/free-tier-parser-performance.md",
+      "note": "AEO Scoring Vault/02 Research/Free-tier HTML extraction performance investigation.md",
+      "sections": [
+        {
+          "heading": "Local isolation",
+          "note": "AEO Scoring Vault/02 Research/Free-tier HTML extraction performance investigation/Local isolation.md"
+        },
+        {
+          "heading": "Design implications",
+          "note": "AEO Scoring Vault/02 Research/Free-tier HTML extraction performance investigation/Design implications.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/granite-binary-harness.md",
+      "note": "AEO Scoring Vault/02 Research/Granite binary benchmark.md",
+      "sections": [
+        {
+          "heading": "Replay the frozen fixture",
+          "note": "AEO Scoring Vault/02 Research/Granite binary benchmark/Replay the frozen fixture.md"
+        },
+        {
+          "heading": "Use a prepared capture",
+          "note": "AEO Scoring Vault/02 Research/Granite binary benchmark/Use a prepared capture.md"
+        },
+        {
+          "heading": "Stored attempts and incomplete results",
+          "note": "AEO Scoring Vault/02 Research/Granite binary benchmark/Stored attempts and incomplete results.md"
+        },
+        {
+          "heading": "Queued audits",
+          "note": "AEO Scoring Vault/02 Research/Granite binary benchmark/Queued audits.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/hosted-preview-deployment.md",
+      "note": "AEO Scoring Vault/04 Operations/Hosted sample preview deployment.md",
+      "sections": []
+    },
+    {
+      "source": "docs/hosted-preview.md",
+      "note": "AEO Scoring Vault/04 Operations/Hosted sample preview.md",
+      "sections": []
+    },
+    {
+      "source": "docs/included-allowance-policy.md",
+      "note": "AEO Scoring Vault/04 Operations/Included-allowance operating policy.md",
+      "sections": [
+        {
+          "heading": "Implemented safeguards",
+          "note": "AEO Scoring Vault/04 Operations/Included-allowance operating policy/Implemented safeguards.md"
+        },
+        {
+          "heading": "Production configuration",
+          "note": "AEO Scoring Vault/04 Operations/Included-allowance operating policy/Production configuration.md"
+        },
+        {
+          "heading": "Billing guarantee boundary",
+          "note": "AEO Scoring Vault/04 Operations/Included-allowance operating policy/Billing guarantee boundary.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/live-audit-preview.md",
+      "note": "AEO Scoring Vault/04 Operations/Live audit backend preview.md",
+      "sections": [
+        {
+          "heading": "Deploy a dedicated copy",
+          "note": "AEO Scoring Vault/04 Operations/Live audit backend preview/Deploy a dedicated copy.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/open-ai-scoring.md",
+      "note": "AEO Scoring Vault/03 Implementation/Open-ended retained-source assessment.md",
+      "sections": [
+        {
+          "heading": "Source and assessment flow",
+          "note": "AEO Scoring Vault/03 Implementation/Open-ended retained-source assessment/Source and assessment flow.md"
+        },
+        {
+          "heading": "Responsibility by criterion",
+          "note": "AEO Scoring Vault/03 Implementation/Open-ended retained-source assessment/Responsibility by criterion.md"
+        },
+        {
+          "heading": "Credit, evidence and actions",
+          "note": "AEO Scoring Vault/03 Implementation/Open-ended retained-source assessment/Credit, evidence and actions.md"
+        },
+        {
+          "heading": "Retention and replay",
+          "note": "AEO Scoring Vault/03 Implementation/Open-ended retained-source assessment/Retention and replay.md"
+        },
+        {
+          "heading": "Usage, activation and limitations",
+          "note": "AEO Scoring Vault/03 Implementation/Open-ended retained-source assessment/Usage, activation and limitations.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/per-finding-evidence.md",
+      "note": "AEO Scoring Vault/03 Implementation/Prepared-data rubric assessment.md",
+      "sections": [
+        {
+          "heading": "Evidence failures",
+          "note": "AEO Scoring Vault/03 Implementation/Prepared-data rubric assessment/Evidence failures.md"
+        },
+        {
+          "heading": "Runtime and cost boundaries",
+          "note": "AEO Scoring Vault/03 Implementation/Prepared-data rubric assessment/Runtime and cost boundaries.md"
+        },
+        {
+          "heading": "Validation limits",
+          "note": "AEO Scoring Vault/03 Implementation/Prepared-data rubric assessment/Validation limits.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/phase-2-ai-pilot-results.md",
+      "note": "AEO Scoring Vault/02 Research/Synthetic model proposal pilot.md",
+      "sections": []
+    },
+    {
+      "source": "docs/phase-2-architecture-pilot.md",
+      "note": "AEO Scoring Vault/02 Research/Bounded architecture pilot protocol.md",
+      "sections": []
+    },
+    {
+      "source": "docs/phase-2-closure-decision.md",
+      "note": "AEO Scoring Vault/05 Decisions/Phase 2 closure decision.md",
+      "sections": []
+    },
+    {
+      "source": "docs/phase-2-closure-protocol.md",
+      "note": "AEO Scoring Vault/02 Research/Phase 2 closure experiment protocol.md",
+      "sections": [
+        {
+          "heading": "Matched extraction and rendering",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 closure experiment protocol/Matched extraction and rendering.md"
+        },
+        {
+          "heading": "Untrusted AI proposals",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 closure experiment protocol/Untrusted AI proposals.md"
+        },
+        {
+          "heading": "Cloud measurement and spending boundary",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 closure experiment protocol/Cloud measurement and spending boundary.md"
+        },
+        {
+          "heading": "Decision",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 closure experiment protocol/Decision.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/phase-2-cpu-aggregate-pilot.md",
+      "note": "AEO Scoring Vault/02 Research/Aggregate Worker CPU pilot supplement.md",
+      "sections": [
+        {
+          "heading": "Frozen request allocation and inputs",
+          "note": "AEO Scoring Vault/02 Research/Aggregate Worker CPU pilot supplement/Frozen request allocation and inputs.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/phase-2-cpu-pilot-results.md",
+      "note": "AEO Scoring Vault/02 Research/Isolated Cloudflare CPU pilot results.md",
+      "sections": []
+    },
+    {
+      "source": "docs/phase-2-cpu-runtime-correction.md",
+      "note": "AEO Scoring Vault/02 Research/CPU benchmark runtime correction protocol — 2026-11-05.md",
+      "sections": []
+    },
+    {
+      "source": "docs/phase-2-feasibility.md",
+      "note": "AEO Scoring Vault/02 Research/Phase 2 feasibility prototype.md",
+      "sections": [
+        {
+          "heading": "Local measurement",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 feasibility prototype/Local measurement.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/phase-2-human-pilot.md",
+      "note": "AEO Scoring Vault/02 Research/Blind human pilot three judgments.md",
+      "sections": []
+    },
+    {
+      "source": "docs/phase-2-pilot-observations.md",
+      "note": "AEO Scoring Vault/02 Research/Phase 2 architecture pilot observations.md",
+      "sections": [
+        {
+          "heading": "Permitted raw capture",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 architecture pilot observations/Permitted raw capture.md"
+        },
+        {
+          "heading": "Scoped observations after further hardening",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 architecture pilot observations/Scoped observations after further hardening.md"
+        },
+        {
+          "heading": "One bounded browser result",
+          "note": "AEO Scoring Vault/02 Research/Phase 2 architecture pilot observations/One bounded browser result.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/pr42-production-rollout.md",
+      "note": "AEO Scoring Vault/04 Operations/PR42 integration and production rollout.md",
+      "sections": []
+    },
+    {
+      "source": "docs/prepared-ai-consumer.md",
+      "note": "AEO Scoring Vault/03 Implementation/Prepared-ready AI assessment.md",
+      "sections": [
+        {
+          "heading": "Input and integrity",
+          "note": "AEO Scoring Vault/03 Implementation/Prepared-ready AI assessment/Input and integrity.md"
+        },
+        {
+          "heading": "Dispatch and recovery",
+          "note": "AEO Scoring Vault/03 Implementation/Prepared-ready AI assessment/Dispatch and recovery.md"
+        },
+        {
+          "heading": "Limits and results",
+          "note": "AEO Scoring Vault/03 Implementation/Prepared-ready AI assessment/Limits and results.md"
+        },
+        {
+          "heading": "Rollout and verification",
+          "note": "AEO Scoring Vault/03 Implementation/Prepared-ready AI assessment/Rollout and verification.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/prepared-independent-scoring.md",
+      "note": "AEO Scoring Vault/03 Implementation/Shared prepared data and a single model timeout.md",
+      "sections": [
+        {
+          "heading": "Why deterministic results were missing",
+          "note": "AEO Scoring Vault/03 Implementation/Shared prepared data and a single model timeout/Why deterministic results were missing.md"
+        },
+        {
+          "heading": "Runtime ownership",
+          "note": "AEO Scoring Vault/03 Implementation/Shared prepared data and a single model timeout/Runtime ownership.md"
+        },
+        {
+          "heading": "Verification boundaries",
+          "note": "AEO Scoring Vault/03 Implementation/Shared prepared data and a single model timeout/Verification boundaries.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/product-label-scoring.md",
+      "note": "AEO Scoring Vault/03 Implementation/Product labels and identity scoring.md",
+      "sections": []
+    },
+    {
+      "source": "docs/production-release.md",
+      "note": "AEO Scoring Vault/04 Operations/Production releases from main.md",
+      "sections": [
+        {
+          "heading": "Configuration",
+          "note": "AEO Scoring Vault/04 Operations/Production releases from main/Configuration.md"
+        },
+        {
+          "heading": "Failure and recovery",
+          "note": "AEO Scoring Vault/04 Operations/Production releases from main/Failure and recovery.md"
+        },
+        {
+          "heading": "Rehearse the deployment credentials",
+          "note": "AEO Scoring Vault/04 Operations/Production releases from main/Rehearse the deployment credentials.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/public-url-egress.md",
+      "note": "AEO Scoring Vault/03 Implementation/Public URL audit Worker.md",
+      "sections": [
+        {
+          "heading": "Separate deployment",
+          "note": "AEO Scoring Vault/03 Implementation/Public URL audit Worker/Separate deployment.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/question-evidence-scoring.md",
+      "note": "AEO Scoring Vault/03 Implementation/Question-specific scoring and complete evidence.md",
+      "sections": []
+    },
+    {
+      "source": "docs/queue-progress-modal.md",
+      "note": "AEO Scoring Vault/03 Implementation/Queue progress modal.md",
+      "sections": [
+        {
+          "heading": "Offline local review",
+          "note": "AEO Scoring Vault/03 Implementation/Queue progress modal/Offline local review.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/relational-product-grading.md",
+      "note": "AEO Scoring Vault/03 Implementation/Relational product grading.md",
+      "sections": []
+    },
+    {
+      "source": "docs/report-release-validation.md",
+      "note": "AEO Scoring Vault/02 Research/Complete-report release validation.md",
+      "sections": [
+        {
+          "heading": "Frozen cohort and sequence",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Frozen cohort and sequence.md"
+        },
+        {
+          "heading": "Model and operating envelope",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Model and operating envelope.md"
+        },
+        {
+          "heading": "Release gates",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Release gates.md"
+        },
+        {
+          "heading": "Revision 2 before subsequent model calls",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Revision 2 before subsequent model calls.md"
+        },
+        {
+          "heading": "Revision 3 before focused conditional inspection",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Revision 3 before focused conditional inspection.md"
+        },
+        {
+          "heading": "Fixed-target Cloudflare runtime validation",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Fixed-target Cloudflare runtime validation.md"
+        },
+        {
+          "heading": "Revision 4 before a focused shirt reinspection",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Revision 4 before a focused shirt reinspection.md"
+        },
+        {
+          "heading": "Revision 5 after the failed real assessment, before any further call",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Revision 5 after the failed real assessment, before any further call.md"
+        },
+        {
+          "heading": "Revision 6 before the remaining real revalidation",
+          "note": "AEO Scoring Vault/02 Research/Complete-report release validation/Revision 6 before the remaining real revalidation.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/repository-handoff.md",
+      "note": "AEO Scoring Vault/04 Operations/Repository handoff.md",
+      "sections": [
+        {
+          "heading": "Source and release state",
+          "note": "AEO Scoring Vault/04 Operations/Repository handoff/Source and release state.md"
+        },
+        {
+          "heading": "Architecture and ownership",
+          "note": "AEO Scoring Vault/04 Operations/Repository handoff/Architecture and ownership.md"
+        },
+        {
+          "heading": "Safe local workflow",
+          "note": "AEO Scoring Vault/04 Operations/Repository handoff/Safe local workflow.md"
+        },
+        {
+          "heading": "GitHub metadata",
+          "note": "AEO Scoring Vault/04 Operations/Repository handoff/GitHub metadata.md"
+        },
+        {
+          "heading": "Operating limits and failure behavior",
+          "note": "AEO Scoring Vault/04 Operations/Repository handoff/Operating limits and failure behavior.md"
+        },
+        {
+          "heading": "Archived and isolated probes",
+          "note": "AEO Scoring Vault/04 Operations/Repository handoff/Archived and isolated probes.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/reservation-reconciliation.md",
+      "note": "AEO Scoring Vault/04 Operations/Reservation reconciliation.md",
+      "sections": [
+        {
+          "heading": "Admission calculation",
+          "note": "AEO Scoring Vault/04 Operations/Reservation reconciliation/Admission calculation.md"
+        },
+        {
+          "heading": "Completion evidence",
+          "note": "AEO Scoring Vault/04 Operations/Reservation reconciliation/Completion evidence.md"
+        },
+        {
+          "heading": "Deployment and historical reconciliation",
+          "note": "AEO Scoring Vault/04 Operations/Reservation reconciliation/Deployment and historical reconciliation.md"
+        },
+        {
+          "heading": "Remaining limits of analytics",
+          "note": "AEO Scoring Vault/04 Operations/Reservation reconciliation/Remaining limits of analytics.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/retained-ai-pipeline.md",
+      "note": "AEO Scoring Vault/03 Implementation/Retained AI pipeline.md",
+      "sections": [
+        {
+          "heading": "Private snapshots and retention",
+          "note": "AEO Scoring Vault/03 Implementation/Retained AI pipeline/Private snapshots and retention.md"
+        },
+        {
+          "heading": "Assessment stages and replay",
+          "note": "AEO Scoring Vault/03 Implementation/Retained AI pipeline/Assessment stages and replay.md"
+        },
+        {
+          "heading": "Proposed additive service contract",
+          "note": "AEO Scoring Vault/03 Implementation/Retained AI pipeline/Proposed additive service contract.md"
+        },
+        {
+          "heading": "Activation prerequisites and verification limits",
+          "note": "AEO Scoring Vault/03 Implementation/Retained AI pipeline/Activation prerequisites and verification limits.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/revised-s1-s2.md",
+      "note": "AEO Scoring Vault/03 Implementation/Revised S1 and S2 — rubric 2.0.0.md",
+      "sections": [
+        {
+          "heading": "S1 — 13 points",
+          "note": "AEO Scoring Vault/03 Implementation/Revised S1 and S2 — rubric 2.0.0/S1 — 13 points.md"
+        },
+        {
+          "heading": "S2 — 9 points",
+          "note": "AEO Scoring Vault/03 Implementation/Revised S1 and S2 — rubric 2.0.0/S2 — 9 points.md"
+        },
+        {
+          "heading": "Versioning and compatibility",
+          "note": "AEO Scoring Vault/03 Implementation/Revised S1 and S2 — rubric 2.0.0/Versioning and compatibility.md"
+        },
+        {
+          "heading": "Evidence and implementation limits",
+          "note": "AEO Scoring Vault/03 Implementation/Revised S1 and S2 — rubric 2.0.0/Evidence and implementation limits.md"
+        },
+        {
+          "heading": "Primary references",
+          "note": "AEO Scoring Vault/03 Implementation/Revised S1 and S2 — rubric 2.0.0/Primary references.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/robots-leading-wildcards.md",
+      "note": "AEO Scoring Vault/03 Implementation/Leading wildcard crawl restrictions.md",
+      "sections": []
+    },
+    {
+      "source": "docs/role-complete-extraction.md",
+      "note": "AEO Scoring Vault/03 Implementation/Role-complete AI extraction.md",
+      "sections": []
+    },
+    {
+      "source": "docs/scoring-coverage.md",
+      "note": "AEO Scoring Vault/03 Implementation/Deterministic scoring coverage.md",
+      "sections": []
+    },
+    {
+      "source": "docs/scoring-foundations.md",
+      "note": "AEO Scoring Vault/03 Implementation/Scoring foundations v1.md",
+      "sections": []
+    },
+    {
+      "source": "docs/selected-question-evidence.md",
+      "note": "AEO Scoring Vault/03 Implementation/Selected values in question evidence.md",
+      "sections": []
+    },
+    {
+      "source": "docs/selected-variant-evidence.md",
+      "note": "AEO Scoring Vault/03 Implementation/Concrete choices and source-aware AI validation.md",
+      "sections": []
+    },
+    {
+      "source": "docs/shared-report-contract.md",
+      "note": "AEO Scoring Vault/03 Implementation/Shared audit report contract.md",
+      "sections": []
+    },
+    {
+      "source": "docs/sitemap-scoring.md",
+      "note": "AEO Scoring Vault/03 Implementation/Bounded sitemap scoring.md",
+      "sections": []
+    },
+    {
+      "source": "docs/terra-byok-model.md",
+      "note": "AEO Scoring Vault/04 Operations/Terra through the existing Cloudflare BYOK endpoint.md",
+      "sections": []
+    },
+    {
+      "source": "docs/usage-collector-access.md",
+      "note": "AEO Scoring Vault/04 Operations/Read-only Cloudflare billing access.md",
+      "sections": [
+        {
+          "heading": "What access does and does not establish",
+          "note": "AEO Scoring Vault/04 Operations/Read-only Cloudflare billing access/What access does and does not establish.md"
+        },
+        {
+          "heading": "Access verification",
+          "note": "AEO Scoring Vault/04 Operations/Read-only Cloudflare billing access/Access verification.md"
+        },
+        {
+          "heading": "Worker admission wiring",
+          "note": "AEO Scoring Vault/04 Operations/Read-only Cloudflare billing access/Worker admission wiring.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/usage-collector.md",
+      "note": "AEO Scoring Vault/04 Operations/Usage collection and reconciliation.md",
+      "sections": [
+        {
+          "heading": "Acquisition",
+          "note": "AEO Scoring Vault/04 Operations/Usage collection and reconciliation/Acquisition.md"
+        },
+        {
+          "heading": "Persistent reconciliation",
+          "note": "AEO Scoring Vault/04 Operations/Usage collection and reconciliation/Persistent reconciliation.md"
+        },
+        {
+          "heading": "Run safely",
+          "note": "AEO Scoring Vault/04 Operations/Usage collection and reconciliation/Run safely.md"
+        },
+        {
+          "heading": "Remaining activation work",
+          "note": "AEO Scoring Vault/04 Operations/Usage collection and reconciliation/Remaining activation work.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/user-started-audits-only.md",
+      "note": "AEO Scoring Vault/05 Decisions/User-started audits only.md",
+      "sections": [
+        {
+          "heading": "Usage boundaries",
+          "note": "AEO Scoring Vault/05 Decisions/User-started audits only/Usage boundaries.md"
+        },
+        {
+          "heading": "Validation and rollout",
+          "note": "AEO Scoring Vault/05 Decisions/User-started audits only/Validation and rollout.md"
+        }
+      ]
+    },
+    {
+      "source": "docs/variant-scoring.md",
+      "note": "AEO Scoring Vault/03 Implementation/Selected variant scoring.md",
+      "sections": []
+    },
+    {
+      "source": "docs/website-guide-scoring.md",
+      "note": "AEO Scoring Vault/03 Implementation/Website guide scoring.md",
+      "sections": [
+        {
+          "heading": "Complete-engine extension",
+          "note": "AEO Scoring Vault/03 Implementation/Website guide scoring/Complete-engine extension.md"
+        }
+      ]
+    }
+  ],
+  "retained": [
+    {
+      "source": ".github/pull_request_template.md",
+      "reason": "GitHub uses this repository path"
+    },
+    {
+      "source": "AGENTS.md",
+      "reason": "Canonical repository, component, contract, or fixture entry point"
+    },
+    {
+      "source": "README.md",
+      "reason": "Canonical repository, component, contract, or fixture entry point"
+    },
+    {
+      "source": "backend/content-runtime-probe/README.md",
+      "reason": "Canonical repository, component, contract, or fixture entry point"
+    },
+    {
+      "source": "contracts/v1/README.md",
+      "reason": "Canonical repository, component, contract, or fixture entry point"
+    },
+    {
+      "source": "evals/PROCESS.md",
+      "reason": "Canonical evaluation instructions or fixture context"
+    },
+    {
+      "source": "evals/changes/ai-candidate-reference-fix/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ai-candidate-reference-fix/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ai-real-validation/postcall-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ai-real-validation/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ai-schema-compatibility/postcall-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ai-schema-compatibility/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ai-schema-compatibility/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/analytics-allowance-admission/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/analytics-failure-location/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/analytics-runtime-diagnostics/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/analytics-runtime-fix/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/analytics-worker-fetch/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/automatic-html-preprocessing/finalreview.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/candidate-fact-validation/postcall-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/candidate-fact-validation/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ci-review-hardening/correctness-rereview.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ci-review-hardening/correctness-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ci-review-hardening/review-summary.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ci-review-hardening/security-rereview.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/ci-review-hardening/security-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/cleaned-html-ai-verification/process-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/cleaned-html-ai-verification/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-report-assessment/final-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-report-assessment/kokatat-runtime-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-report-assessment/pre-model-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-report-assessment/running-shoes-model-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-report-assessment/synthetic-attempts.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-report-assessment/synthetic-v2-model-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-scoring-engine/calibration-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-scoring-engine/development-summary.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-scoring-engine/fixture-adjudication.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/complete-scoring-engine/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/configuration-source-reference/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/content-facts-runtime/independent-anchor-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/engine-version-regression/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/evidence-slot-extraction/postcall-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/evidence-slot-extraction/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/evidence-slot-extraction/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/explicit-configuration-extraction/postcall-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/explicit-configuration-extraction/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/explicit-configuration-extraction/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/fallback-policy-coverage/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/final-grader-runtime/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/final-grader-runtime/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/hosted-preview-integration/deployment.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/hosted-preview-integration/independent-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/hosted-preview-integration/process-deviation.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/included-allowance-guard/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/live-allowance-admission/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/open-ai-scoring/planning-correction.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/open-ai-scoring/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/pfd-care-gold/rationale.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/pfd-care-gold/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/phase-1-foundations/independent-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/phase-2-feasibility/independent-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/pr42-browser-integration/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/prepared-independent-scoring/rpc-timeout-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/question-evidence-scoring/alternatives-approval.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/question-evidence-scoring/oracle-approval.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/question-evidence-scoring/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/question-evidence-scoring/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/question-evidence-scoring/source-oracle.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/relational-product-grading/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/relational-product-grading/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/reservation-entry-regression/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/reservation-reconciliation/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/retained-ai-pipeline-scope/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/retained-ai-pipeline/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/revised-s1-s2/acceptance.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/revised-s1-s2/planning-history/audit.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/revised-s1-s2/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/role-complete-extraction/postcall-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/role-complete-extraction/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/role-complete-extraction/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/selected-question-evidence/alternatives-approval.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/selected-question-evidence/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/selected-question-evidence/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/selected-variant-evidence/postcall-review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/selected-variant-evidence/protocol.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/selected-variant-evidence/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/shared-report-v2-contract/planning-correction.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/source-aware-live-references/adjudication.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/usage-collector-reconciliation/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/worker-analytics-redirect/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/changes/worker-cpu-cap/review.md",
+      "reason": "Source-bound change evidence or historical review"
+    },
+    {
+      "source": "evals/fixtures/feasibility/calibration/observations.md",
+      "reason": "Canonical evaluation instructions or fixture context"
+    },
+    {
+      "source": "test/fixtures/report-fixtures/README.md",
+      "reason": "Canonical repository, component, contract, or fixture entry point"
+    }
+  ],
+  "drafts": [
+    {
+      "source": "AEO Scoring Vault/01 Specification/AEO Scoring Rubric - 24 Checks.md",
+      "sha256": "3411e6909ebb3ecbc0267717613a2b16fcaccd576a4fb0c4d403bd50ceebce9e",
+      "note": "AEO Scoring Vault/01 Specification/AEO Scoring Rubric - 24 Checks.md",
+      "decision": "All 24 row IDs, component lists and nominal component weights agreed with checked-in rubric and report contract. Draft grading explanations are identified as such."
+    },
+    {
+      "source": "AEO-SCORE-WORDING-REVIEW.md",
+      "sha256": "ee30409c41485d6f2358adf5476829d9ef26201050c3f3bd0d5948f08845e1a8",
+      "note": "AEO Scoring Vault/01 Specification/AEO Score Wording.md",
+      "decision": "Use checked-in customer copy and code-backed score labels. The draft descriptions differed for S5.llms-txt. Full-credit interpretations are linked from the group notes."
+    }
+  ],
+  "inherited_link_gaps": [],
+  "historical_evaluation_links": [
+    {
+      "source": "evals/changes/usage-collector-reconciliation/review.md",
+      "historical_link": "../../../docs/usage-collector-access.md",
+      "target_note": "AEO Scoring Vault/04 Operations/Read-only Cloudflare billing access.md",
+      "reason": "Keep source-bound review evidence immutable. Its original link resolves at the frozen base."
+    }
+  ]
+}

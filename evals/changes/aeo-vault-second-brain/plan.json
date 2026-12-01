@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "aeo-vault-second-brain",
+  "task": "Migrate AEO project documentation and GitHub context into a linked, source-backed Obsidian vault for clean-checkout agent onboarding.",
+  "scope": [
+    "AEO Scoring Vault/**",
+    "docs/**",
+    "README.md",
+    "AGENTS.md",
+    "contracts/v1/README.md",
+    ".env.example",
+    "test/vault.test.mjs",
+    "evals/changes/aeo-vault-second-brain/**",
+    "evals/PROCESS.md",
+    "test/evaluation.test.mjs"
+  ],
+  "nonGoals": [
+    "Change scoring, report copy, workflows, evaluator, fixtures, permissions, deployments, or runtime behavior.",
+    "Copy sensitive GitHub bodies, credential material, private transcripts or raw CI artifacts.",
+    "Register new package scripts or otherwise classify the migration as a production release."
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "description": "Every frozen docs file is migrated with mapped headings; all frozen external Markdown is classified and live references resolve.",
+      "verification": "automated",
+      "evidence": "npm test includes the standalone vault suite for frozen inventory, migration targets, headings, links and policy entry points."
+    },
+    {
+      "id": "O2",
+      "description": "Record accessible GitHub metadata, durable decisions, and explicit completeness/access gaps.",
+      "verification": "human",
+      "evidence": "GitHub snapshot manifest, navigable record notes and source links; independent review."
+    },
+    {
+      "id": "O3",
+      "description": "A fresh agent can resume from the exported state and use Start Here to locate current scoring, incomplete reports, operating boundaries and PR evidence.",
+      "verification": "human",
+      "evidence": "Observed fresh-agent continuation and exit-result.json."
+    },
+    {
+      "id": "O4",
+      "description": "The migration keeps changes outside the Worker and Pages release selector paths.",
+      "verification": "human",
+      "evidence": "Review changed paths and evaluate deploymentNeeded with the actual diff. The existing npm test script runs the vault suite."
+    }
+  ],
+  "process": [
+    {
+      "id": "P1",
+      "description": "Freeze the source SHA and document import provenance, accesses and trace gaps without disclosing private or secret material.",
+      "verification": "human",
+      "evidence": "Source inventory, snapshot manifest, handoff and independent review."
+    },
+    {
+      "id": "P2",
+      "description": "Keep formal process documents and code in canonical locations; use a feature PR with no merge or deployment.",
+      "verification": "human",
+      "evidence": "Git commit history, immutable plan, source-bound evaluation, hosted CI and review."
+    }
+  ],
+  "styleEfficiency": [
+    {
+      "id": "E1",
+      "description": "Use atomic Obsidian notes and topical entry points; preserve substantive evidence and historical status with durable links.",
+      "verification": "human",
+      "evidence": "Diff and independent review across migration, decision, history and operational notes."
+    }
+  ],
+  "commands": [
+    "npm run check",
+    "npm test",
+    "npm run test:exit"
+  ],
+  "exitTest": {
+    "required": true,
+    "reason": "The vault changes project memory, onboarding and handoff; a fresh agent must resume from an export and clean checkout."
+  }
+}

@@ -6,11 +6,11 @@ status: agreed-planning
 
 # AEO Scoring Project Specification
 
-Standalone AEO Scoring project. This vault consolidates the agreed rubric, report experience, and priority-fix rules from planning on November 4, 2026. It is an Obsidian folder vault, not part of the BCAG vault. A synthetic sample preview now demonstrates the planned report experience; production assessment remains unbuilt.
+Start at [[Start Here]] for current project state, implementation, operations, and agent workflow. This index records the original standalone AEO product specification and its linked planning notes. The [[01 Specification/AEO Scoring Rubric - 24 Checks|24-check rubric]] and [[03 Implementation/Shared audit report contract|shared report contract]] describe the current implementation.
 
-Repository: https://github.com/okmodo/aeo-scoring.git
+Repository · [okmodo/aeo-scoring](https://github.com/okmodo/aeo-scoring)
 
-The score is 100 points: Structure 40 and Content 60, without bands. Every note below records one independently reusable concept. Unresolved implementation choices are explicitly listed, not silently treated as decisions.
+The score is 100 points: Structure 40 and Content 60, without bands. Every note below records one independently reusable concept. See the [[05 Decisions/AEO Open Decisions|open decisions index]] for unresolved items.
 
 ## Project and scoring
 
@@ -18,7 +18,7 @@ The score is 100 points: Structure 40 and Content 60, without bands. Every note 
 - [[01 Specification/AEO Scoring Contract|Scoring Contract]]
 - [[01 Specification/AEO Rubric Weights|Rubric Weights]]
 
-## Structure criteria
+## Original structure criteria
 
 - [[01 Specification/AEO S1 Simple Fetcher Accessibility|S1 Simple Fetcher Accessibility]]
 - [[01 Specification/AEO S2 Product Structured Data|S2 Product Structured Data]]
@@ -29,7 +29,7 @@ The score is 100 points: Structure 40 and Content 60, without bands. Every note 
 - [[01 Specification/AEO S7 llms File|S7 llms File]]
 - [[01 Specification/AEO S8 Website Agent Guide|S8 Website Agent Guide]]
 
-## Content criteria
+## Original content criteria
 
 - [[01 Specification/AEO C1 Product Explanation|C1 Product Explanation]]
 - [[01 Specification/AEO C2 Attribute Completeness|C2 Attribute Completeness]]

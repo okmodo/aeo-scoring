@@ -1,10 +1,12 @@
 ---
 tags: [aeo-scoring, specification]
 updated: 2026-11-08
-status: agreed-planning
+status: historical
 ---
 
 # AEO S5 Robots Access Policy
+
+> Original planning reference. For current scoring and report behavior, use the [[01 Specification/AEO Scoring Rubric - 24 Checks|24-check rubric]].
 
 S5 allocates 2 points to effective robots access at the audited product URL, not merely file existence.
 

@@ -1,10 +1,12 @@
 ---
 tags: [aeo-scoring, specification]
 updated: 2026-11-04
-status: agreed-planning
+status: historical
 ---
 
 # AEO S2 Product Structured Data
+
+> Original planning reference. For current scoring and report behavior, use the [[01 Specification/AEO Scoring Rubric - 24 Checks|24-check rubric]].
 
 S2 allocates 9 points.
 

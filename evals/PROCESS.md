@@ -1,6 +1,6 @@
 # Standard evaluation for every PR
 
-Open or update a PR to run `.github/workflows/pr-evaluation.yml`. No path exemptions apply, including docs-only changes. CI executes the three mandatory commands and every additional task-plan command once, captures their actual outputs/durations, and validates task-specific, source-bound evaluation evidence. The named `PR evaluation` check is required by project policy. GitHub branch settings determine enforcement. Project policy also requires independent technical review by an agent or human before merge; GitHub approval is not required. PR evaluation never merges or deploys. The separate [production workflow](../docs/production-release.md) runs on verified merges to main.
+Open or update a PR to run `.github/workflows/pr-evaluation.yml`. No path exemptions apply, including docs-only changes. CI executes the three mandatory commands and every additional task-plan command once, captures their actual outputs/durations, and validates task-specific, source-bound evaluation evidence. The named `PR evaluation` check is required by project policy. GitHub branch settings determine enforcement. Project policy also requires independent technical review by an agent or human before merge; GitHub approval is not required. PR evaluation never merges or deploys. The separate [production workflow](../AEO%20Scoring%20Vault/04%20Operations/Production%20releases%20from%20main.md) runs on verified merges to main.
 
 ## Before implementation
 

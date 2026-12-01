@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "changeId": "aeo-vault-second-brain",
+  "recordedAt": "2026-12-01T03:02:33.417Z",
+  "sourceCommit": "0e2c04e9044e515c122ccbec8e677061be421f8f",
+  "sourceDigest": "4818de5b740595cfff84f1c49a94fd53824fbe3e68857e4238c5e429a690c23f",
+  "traceCoverage": "evaluation-commands-only",
+  "traceLimitations": "Captured actual evaluation commands. Earlier development tool calls and permission judgment are not independently verified by this trace; review the development summary and PR.",
+  "agentMetrics": {
+    "tokens": null,
+    "costUSD": null,
+    "note": "The agent host did not expose reliable per-task token or cost telemetry. No model API is called by these checks."
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "durationMs": 7054,
+      "outputSha256": "549c5279fbb6c9db40be8492a7094dacee3fb8a0f0e20a3a315fb6ef6dde421d"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 7717,
+      "outputSha256": "7791af1a26129fa238e593c456c288336126c80d4a261be9f3b5aac0c34b7e90"
+    },
+    {
+      "command": "npm run test:exit",
+      "exitCode": 0,
+      "durationMs": 210,
+      "outputSha256": "07ddce524f7b357f17ff7cfd7883beda21964bf6c8a824a456a887e6894bc7a5"
+    }
+  ]
+}
