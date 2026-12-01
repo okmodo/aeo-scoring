@@ -1,0 +1,3 @@
+{"timestamp":"2026-12-01T03:25:46.256Z","tool":"npm","action":"npm run check","durationMs":7102,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T03:25:53.359Z","tool":"npm","action":"npm test","durationMs":7965,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T03:26:01.324Z","tool":"npm","action":"npm run test:exit","durationMs":210,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
