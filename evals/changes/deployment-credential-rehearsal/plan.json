@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "deployment-credential-rehearsal",
+  "task": "Test both GitHub environment tokens on the actual Cloudflare deployment write paths without switching production traffic.",
+  "scope": [".github/workflows/deployment-credential-rehearsal.yml", "scripts/production/**", "test/production-release.test.mjs", "test/production-pages.test.mjs", "test/production-worker.test.mjs", "docs/production-release.md", "evals/changes/deployment-credential-rehearsal/**"],
+  "nonGoals": ["Do not activate a Worker version, change the Pages canonical deployment, modify the production release workflow, start an audit, broaden credentials, or change usage limits."],
+  "outcomes": [{"id":"O1","description":"Run both deployment rehearsals and identify each result independently, including when either authentication fails.","verification":"automated","evidence":"Mocked preflight, write, verification and independent failure tests."}],
+  "process": [{"id":"P1","description":"Reuse exact project targets, keep secret values out of output, and require explicit manual dispatch from main.","verification":"human","evidence":"Reviewed workflow and offline checks."}],
+  "styleEfficiency": [{"id":"E1","description":"Share deployment build and upload mechanisms without changing production activation.","verification":"human","evidence":"Targeted source and tests."}],
+  "commands": ["npm run check","npm test","npm run test:exit","npm run test:production-release"],
+  "exitTest": {"required":true,"reason":"The diagnostic changes the workflow and should allow a fresh operator to distinguish the outcome of each credential even when the other fails."}
+}
