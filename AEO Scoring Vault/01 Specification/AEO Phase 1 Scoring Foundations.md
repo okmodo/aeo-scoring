@@ -8,7 +8,7 @@ status: scoring-foundations
 
 Phase 1 turns the agreed rubric into versioned scoring inputs and offline reference examples before building a live auditor. The score remains Structure 40 and Content 60, without bands, predictive claims, or arbitrary caps.
 
-Canonical technical files are [rubric configuration](../../config/rubric.v1.json), [category templates](../../config/categories.v1.json), [crawler registry](../../config/crawlers.v1.json), and [scoring reference documentation](../../docs/scoring-foundations.md). The reference harness demonstrates arithmetic over assessed inputs; it does not fetch websites or judge product claims.
+Canonical technical files are [rubric configuration](../../config/rubric.v1.json), [category templates](../../config/categories.v1.json), [crawler registry](../../config/crawlers.v1.json), and [scoring reference documentation](../03%20Implementation/Scoring%20foundations%20v1.md). The reference harness demonstrates arithmetic over assessed inputs; it does not fetch websites or judge product claims.
 
 The initial editorial categories are running shoes, casual daypacks, and basic T-shirts. They provide explicit attribute pools and shopper-question anchors with scope exclusions and evidenced conditional applicability. They are starting templates pending Phase 2 calibration, not industry requirements or human-scored live reference data.
 
