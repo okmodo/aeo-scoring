@@ -35,7 +35,7 @@ export async function runPreparedAudit({env,auditId,now=Date.now,allowance:given
   if (!provider && !queueLease) return {status:'skipped',code:'invalid_assessment_provider'};
   const keyed=keyedGraniteEnabled(env);
   if (!['3.0.0','4.0.0'].includes(rubricVersion) || (rubricVersion === '4.0.0' && !keyed)) return {status:'skipped',code:'invalid_rubric_version'};
-  const policyVersion=preparedAssessmentPolicy(provider,keyed)+(rubricVersion === '4.0.0' ? '-rubric-v4' : '');
+  const policyVersion=preparedAssessmentPolicy(provider,keyed,rubricVersion);
   const reservation='prepared-worker-'+crypto.randomUUID();
   const admitted=await allowance.reserve({id:reservation,costs:COSTS,now:now()}).catch(()=>null);
   if(!admitted?.accepted||admitted.duplicate!==false)return{status:'waiting',code:'usage_admission_denied'};

@@ -6,8 +6,13 @@ export function keyedGraniteEnabled(env) {
   return env.AUDIT_QUEUE_MODE === 'enabled' && env.AUDIT_AI_PROVIDER === 'granite' && env.AUDIT_GRANITE_KEYED === 'enabled';
 }
 
-export function preparedAssessmentPolicy(provider, keyed = false) {
-  if (provider === 'granite' && keyed) return KEYED_GRANITE_ASSESSMENT_POLICY;
+export function newAuditRubricVersion(env) {
+  return keyedGraniteEnabled(env) ? '4.0.0' : '3.0.0';
+}
+
+export function preparedAssessmentPolicy(provider, keyed = false, rubricVersion = '3.0.0') {
+  if (provider === 'granite' && keyed) return rubricVersion === '4.0.0'
+    ? `${KEYED_GRANITE_ASSESSMENT_POLICY}-rubric-v4` : KEYED_GRANITE_ASSESSMENT_POLICY;
   return provider === 'granite' ? 'prepared-assessment-granite-v2' : PREPARED_ASSESSMENT_POLICY;
 }
 

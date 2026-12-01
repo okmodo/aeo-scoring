@@ -6,6 +6,36 @@ import {validateReport} from '../contracts/report-contract.mjs';
 const auth={'authorization':'Bearer review123','content-type':'application/json'};
 const req=(path,init={})=>new Request('http://localhost'+path,{headers:auth,...init});
 
+test('cutover isolates the v3 cache and preserves v3 jobs in the same queue and data store', async () => {
+  const review = createLocalReview({rubricVersion:'4.0.0', delayMs:0, autoConsume:false});
+  const product = 'https://example.com/trail-induction-kettle';
+  const submit = (version, url = product) => review.request(req('/api/v1/audits', {method:'POST', body:JSON.stringify({url})}), version);
+  const read = async audit => (await review.request(req(audit.statusUrl))).json();
+  async function drain() {
+    for (let i = 0; review.messages.length && i < 20; i++) {
+      assert.deepEqual(await review.deliver(review.messages.shift()), {acked:true, retried:false});
+    }
+    assert.equal(review.messages.length,0);
+  }
+  try {
+    const prior = await (await submit('3.0.0')).json();
+    await drain();
+    const original = (await read(prior)).report;
+    assert.equal(original.rubricVersion, '3.0.0');
+    assert.equal((await submit('3.0.0')).status, 200);
+    const inFlight = await (await submit('3.0.0', product + '?in-flight')).json();
+    const post = await submit('4.0.0');
+    assert.equal(post.status, 202);
+    const next = await post.json();
+    await drain();
+    assert.equal((await read(inFlight)).report.rubricVersion, '3.0.0');
+    assert.equal((await read(next)).report.rubricVersion, '4.0.0');
+    assert.deepEqual((await read(prior)).report, original);
+  } finally {
+    review.close();
+  }
+});
+
 test('a queued v4 product report publishes scored and incomplete findings from the same PDP', async () => {
   const review = createLocalReview({rubricVersion:'4.0.0', delayMs:0, autoConsume:false});
   try {

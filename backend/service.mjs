@@ -378,7 +378,7 @@ export function createAuditService({
   };
 }
 
-export function handleAuditRequest(request, env, ctx, { egress = env.AUDIT_EGRESS, allowsProduct, normalizeUrl, retrievePage, contentCalibrationApproved = env.AUDIT_CONTENT_RELEASE === CONTENT_FACTS_RELEASE_ID, requireBrowser = false, enqueueAudit, queueRequired = false } = {}) {
+export function handleAuditRequest(request, env, ctx, { egress = env.AUDIT_EGRESS, allowsProduct, normalizeUrl, retrievePage, contentCalibrationApproved = env.AUDIT_CONTENT_RELEASE === CONTENT_FACTS_RELEASE_ID, requireBrowser = false, enqueueAudit, queueRequired = false, rubricVersion = '3.0.0' } = {}) {
   const provider = configuredAssessmentProvider(env.AUDIT_AI_PROVIDER);
   if (!provider) return errorResponse(503,'service_unavailable');
   const db = env.AUDIT_DB;
@@ -397,7 +397,7 @@ export function handleAuditRequest(request, env, ctx, { egress = env.AUDIT_EGRES
     try { browserFlow = createBrowserContentWorkflow({db, binding:env.AUDIT_BROWSER, snapshots:snapshotStore, accountId, subscriptionId, token:analyticsToken}); }
     catch { /* Invalid browser capabilities fail closed below. */ }
   }
-  const policyVersion = preparedAssessmentPolicy(provider, queueRequired && keyedGraniteEnabled(env));
+  const policyVersion = preparedAssessmentPolicy(provider, queueRequired && keyedGraniteEnabled(env), rubricVersion);
   const service = createAuditService({
     store: db ? createStore(db, {policyVersion,queueEnabled:queueRequired}) : null, policyVersion,
     allowance: db && billingScopeConfigured ? (

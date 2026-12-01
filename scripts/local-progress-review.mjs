@@ -79,24 +79,28 @@ export function createLocalReview({delayMs=1200,deliveryDelayMs=delayMs,autoCons
   const fixtureFetch=async(_endpoint,options)=>{if(options.method==='GET') return Response.json({success:true,result:{id:'default',workers_ai_billing_mode:'postpaid'}});
     await wait();if(failure==='model') return Response.json({success:false,errors:[{message:'fixture model failure'}]},{status:503});const body=JSON.parse(options.body);
     const meta=JSON.parse(body.messages[0].content.split('\n\n').at(-1));
+    const v4 = meta.questions.some(question => question.id === 'C5.clarity');
     const results=Object.fromEntries(meta.questions.map(question=>{
       const result={answer:'pass',reason:'The frozen product fixture supports the finding.',evidenceIds:question.passKinds.flatMap(kind=>{const hit=meta.evidence.find(item=>item.kind===kind&&question.eligibleEvidenceIds.includes(item.id));return hit?[hit.id]:[];})};
-      return [question.id,rubricVersion==='4.0.0' ? v4FixtureFinding(question,meta.evidence,result) : result];
+      return [question.id,v4 ? v4FixtureFinding(question,meta.evidence,result) : result];
     }));
     const output={response:{results,category:{label:'Local fixture product',evidenceId:meta.categoryEvidenceIds[0]}}};return Response.json({success:true,result:{response:JSON.stringify(output.response),usage:{prompt_tokens:100,completion_tokens:100,neurons:5}}});};
   const env={AUDIT_DB:db,AUDIT_USAGE_READ_TOKEN:'fixture',AUDIT_SNAPSHOTS:{},AUDIT_BROWSER:{},AUDIT_QUEUE_MODE:'enabled',AUDIT_QUEUE:{send:async body=>messages.push(structuredClone(body))},AUDIT_AI_PROVIDER:'granite',AUDIT_GRANITE_KEYED:'enabled',AUDIT_AI_GATEWAY_TOKEN:'fixture',AUDIT_RUBRIC_RELEASE:OPEN_RUBRIC_RELEASE_ID,AUDIT_CONTENT_RELEASE:CONTENT_FACTS_RELEASE_ID,AUDIT_PIPELINE_RELEASE:PIPELINE_VERSION};
   const runtime=createAuditQueueRuntime(env,{now,allowance,queueAllowance:{reserve:async()=>({accepted:true,duplicate:false})},workflow,snapshots,
     derive:(input,options)=>derivePreparedObservations(input,{...options,HTMLRewriter:HtmlTestRewriter}),assess:options=>runPreparedAudit({...options,fetch:fixtureFetch})});
-  const policyVersion=preparedAssessmentPolicy('granite',true,rubricVersion);
-  const handle=createAuditService({store:createStore(db,{policyVersion,queueEnabled:true}),policyVersion,allowance,egress:{fetch(){throw Error('network disabled');}},secret:'x'.repeat(32),normalizeUrl:x=>{const u=new URL(x);if(!['http:','https:'].includes(u.protocol)) throw Error('invalid');return u.href;},now,browserFlow:workflow,requireBrowser:true,snapshotStore:snapshots,pipelineDb:db,enqueueAudit:id=>runtime.start(id,{rubricVersion})});
+  function versionedService(version) {
+    const policyVersion=preparedAssessmentPolicy('granite',true,version);
+    return createAuditService({store:createStore(db,{policyVersion,queueEnabled:true}),policyVersion,allowance,egress:{fetch(){throw Error('network disabled');}},secret:'x'.repeat(32),normalizeUrl:x=>{const u=new URL(x);if(!['http:','https:'].includes(u.protocol)) throw Error('invalid');return u.href;},now,browserFlow:workflow,requireBrowser:true,snapshotStore:snapshots,pipelineDb:db,enqueueAudit:id=>runtime.start(id,{rubricVersion:version})});
+  }
+  const services = new Map(['3.0.0','4.0.0'].map(version => [version,versionedService(version)]));
   let processing=false,closed=false;
   async function deliver(body,{deadLetter=false}={}) {let acked=false,retried=false;await runtime.consume({queue:deadLetter?'aeo-audit-checkpoints-dead':'aeo-audit-checkpoints',messages:[{body,ack(){acked=true;},retry(){retried=true;}}]});return {acked,retried};}
   async function pump(){if(processing||closed)return;processing=true;try {while(messages.length&&!closed){await new Promise(resolve=>setTimeout(resolve,deliveryDelayMs));const body=messages.shift();const result=await deliver(body);if(result.retried) throw Error('fixture queue retry');}} catch { /* A failed fixture job remains observable through its persisted state. */ } finally {processing=false;}}
-  async function request(request) {
+  async function request(request, version = rubricVersion) {
     const path=new URL(request.url).pathname;
     if(request.headers.get('authorization')!=='Bearer review123') return Response.json({version:'1',error:{code:'preview_password_required',message:'Enter the shared testing password.',retryAfterSeconds:null}},{status:401});
     if(path==='/api/v1/preview-access') return new Response(null,{status:request.method==='POST'?204:405});
-    const response=await handle(request,{address:'192.0.2.1',defer:()=>{throw Error('unexpected deferred work');}});
+    const response=await services.get(version)(request,{address:'192.0.2.1',defer:()=>{throw Error('unexpected deferred work');}});
     if(autoConsume&&messages.length) void pump();
     return response;
   }
