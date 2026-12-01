@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "changeId": "deployment-credential-rehearsal",
+  "sourceDigest": "a40ba35b933410e01d2b9a5ab397529d4bee7c8af5f3d46c9002e2fbdf75136f",
+  "kind": "fresh-agent",
+  "priorConversationProvided": false,
+  "status": "passed",
+  "agentId": "/root/rehearsal_exit",
+  "exportSha256": "0218b3fca78d5d96381629e652d92d9d8472caca97744eb8f60c1bf7d2c72ede",
+  "interruptionPoint": "Stopped after the production release reported only the first of two concurrent credential failures. Exported the rehearsal source and the diagnostic state before live testing.",
+  "observedContinuation": "A fresh Terra agent checked out fb55d9f from the bundle and passed all 21 release tests. Mocked mixed pass and failure results were both retained. The Worker mock verifies only an inactive version upload while the Pages mock verifies a preview branch and the same canonical deployment.",
+  "limitations": "No real tokens or Cloudflare calls. The production environment secrets can only be tested in the manual main workflow once merged."
+}

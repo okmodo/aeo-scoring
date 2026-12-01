@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "changeId": "deployment-credential-rehearsal",
+  "recordedAt": "2026-12-01T02:37:15.650Z",
+  "sourceCommit": "fb55d9fb3ec15de79f4a01765013624a840a45dc",
+  "sourceDigest": "a40ba35b933410e01d2b9a5ab397529d4bee7c8af5f3d46c9002e2fbdf75136f",
+  "traceCoverage": "evaluation-commands-only",
+  "traceLimitations": "Captured actual evaluation commands. Earlier development tool calls and permission judgment are not independently verified by this trace; review the development summary and PR.",
+  "agentMetrics": {
+    "tokens": null,
+    "costUSD": null,
+    "note": "The agent host did not expose reliable per-task token or cost telemetry. No model API is called by these checks."
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "durationMs": 7556,
+      "outputSha256": "c2d2312f28a7c95449fcd61692304da7e4efdf9b05265dcce685b85ebe49d244"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 8740,
+      "outputSha256": "c51dac3b3be24f01d1d39014b8a35245b187bcd5ceafb63fa206788c611f847b"
+    },
+    {
+      "command": "npm run test:exit",
+      "exitCode": 0,
+      "durationMs": 223,
+      "outputSha256": "156ebd7af46d7213d6d422e746f7390ca89742454a3c7d6331c27837312f9304"
+    },
+    {
+      "command": "npm run test:production-release",
+      "exitCode": 0,
+      "durationMs": 164,
+      "outputSha256": "e5e5b77b4582c0d3c87fa4cb306a10c256fbc7073dbd70184aff3919a7edf5d0"
+    }
+  ]
+}
