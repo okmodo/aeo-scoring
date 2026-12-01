@@ -20,8 +20,27 @@ import {CONTENT_FACTS_RELEASE_ID} from '../backend/content-facts-runner.mjs';
 import {PIPELINE_VERSION} from '../backend/pipeline-state.mjs';
 import {preparedAssessmentPolicy} from '../backend/prepared-assessment-policy.mjs';
 const fixtureHtml = `<!doctype html><html><head><title>Solar kettle</title></head><body><main><article class="product-detail"><h1>Solar kettle</h1><h2>Description</h2><p>This insulated solar kettle warms six cups of water during outdoor trips.</p><h2>Details</h2><ul><li>Brand: Example Outfitters</li><li>Material: Steel</li><li>Care: Hand wash only.</li></ul></article></main></body></html>`;
+const v4FixtureHtml = readFileSync(new URL('../test/fixtures/pdp-rubric-v4/induction-kettle.html', import.meta.url), 'utf8');
 
-export function createLocalReview({delayMs=1200,deliveryDelayMs=delayMs,autoConsume=true,dbPath=':memory:',failure=null,now=Date.now}={}) {
+function v4FixtureFinding(question, evidence, defaultResult) {
+  const cite = quote => evidence.filter(item => item.text === quote && question.eligibleEvidenceIds.includes(item.id)).map(item => item.id).slice(0, 1);
+  const metadata = {issueKind: 'none', issueKey: '', buyingQuestion: ''};
+  const ambiguous = cite('Weight: 740.');
+  const induction = cite('This insulated kettle heats one liter of water and works on induction cooktops.');
+  if (question.id === 'C5.clarity' && ambiguous.length) return {
+    answer: 'fail', evidenceIds: ambiguous, issueKind: 'ambiguity', issueKey: 'weight-unit', buyingQuestion: '',
+    reason: 'The specifications show “Weight: 740.” Add the correct unit so shoppers can tell how heavy the kettle is.',
+  };
+  if (question.id === 'C5.useful-detail' && induction.length) return {
+    answer: 'fail', evidenceIds: induction, issueKind: 'missing', issueKey: 'induction-burner-size',
+    buyingQuestion: 'What is the minimum induction burner diameter for this kettle?',
+    reason: 'The description says the kettle works on induction cooktops. Add the minimum supported burner diameter so shoppers can check their cooktop.',
+  };
+  return {...defaultResult, ...metadata};
+}
+
+export function createLocalReview({delayMs=1200,deliveryDelayMs=delayMs,autoConsume=true,dbPath=':memory:',failure=null,now=Date.now,rubricVersion='3.0.0'}={}) {
+  const htmlFixture = rubricVersion === '4.0.0' ? v4FixtureHtml : fixtureHtml;
   const sql=new DatabaseSync(dbPath);
   sql.exec(readFileSync(new URL('../backend/schema.sql',import.meta.url),'utf8'));
   const operations=[];
@@ -55,18 +74,21 @@ export function createLocalReview({delayMs=1200,deliveryDelayMs=delayMs,autoCons
   const snapshots=createSnapshotStore({db,now,allowance:guard,bucket:{put:async(key,value)=>objects.set(key,value.slice()),
     get:async key=>{const value=objects.get(key);return value&&{size:value.length,body:new Response(value).body};},delete:async key=>objects.delete(key)}});
   const hash=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
-  const workflow=createBrowserContentWorkflow({db,snapshots,guard,now,binding:{quickAction:async (_action,input)=>{await wait();if(failure==='capture') throw Error('fixture capture failure');return Response.json({success:true,result:fixtureHtml,meta:{finalUrl:input.url,status:failure==='capture404'?404:200}},{headers:{'X-Browser-Ms-Used':'100'}});}},
-    preprocess:async({rawHtml,sourceObjectKey,expiresAt})=>{await wait();if(failure==='preparation') throw Error('fixture preparation failure');const html=encoder.encode(fixtureHtml);return {html,preprocessing:{version:'simplified-html-v1',representation:'cleaned_rendered_html',originalCapturePreserved:true,sourceObjectKey,sourceSha256:await hash(rawHtml),sourceBytes:rawHtml.length,expiresAt,preparedAt:now(),outputBytes:html.length,outputSha256:await hash(html)}};}});
+  const workflow=createBrowserContentWorkflow({db,snapshots,guard,now,binding:{quickAction:async (_action,input)=>{await wait();if(failure==='capture') throw Error('fixture capture failure');return Response.json({success:true,result:htmlFixture,meta:{finalUrl:input.url,status:failure==='capture404'?404:200}},{headers:{'X-Browser-Ms-Used':'100'}});}},
+    preprocess:async({rawHtml,sourceObjectKey,expiresAt})=>{await wait();if(failure==='preparation') throw Error('fixture preparation failure');const html=encoder.encode(htmlFixture);return {html,preprocessing:{version:'simplified-html-v1',representation:'cleaned_rendered_html',originalCapturePreserved:true,sourceObjectKey,sourceSha256:await hash(rawHtml),sourceBytes:rawHtml.length,expiresAt,preparedAt:now(),outputBytes:html.length,outputSha256:await hash(html)}};}});
   const fixtureFetch=async(_endpoint,options)=>{if(options.method==='GET') return Response.json({success:true,result:{id:'default',workers_ai_billing_mode:'postpaid'}});
     await wait();if(failure==='model') return Response.json({success:false,errors:[{message:'fixture model failure'}]},{status:503});const body=JSON.parse(options.body);
     const meta=JSON.parse(body.messages[0].content.split('\n\n').at(-1));
-    const results=Object.fromEntries(meta.questions.map(question=>[question.id,{answer:'pass',reason:'The frozen product fixture supports the finding.',evidenceIds:question.passKinds.flatMap(kind=>{const hit=meta.evidence.find(item=>item.kind===kind&&question.eligibleEvidenceIds.includes(item.id));return hit?[hit.id]:[];})}]));
+    const results=Object.fromEntries(meta.questions.map(question=>{
+      const result={answer:'pass',reason:'The frozen product fixture supports the finding.',evidenceIds:question.passKinds.flatMap(kind=>{const hit=meta.evidence.find(item=>item.kind===kind&&question.eligibleEvidenceIds.includes(item.id));return hit?[hit.id]:[];})};
+      return [question.id,rubricVersion==='4.0.0' ? v4FixtureFinding(question,meta.evidence,result) : result];
+    }));
     const output={response:{results,category:{label:'Local fixture product',evidenceId:meta.categoryEvidenceIds[0]}}};return Response.json({success:true,result:{response:JSON.stringify(output.response),usage:{prompt_tokens:100,completion_tokens:100,neurons:5}}});};
   const env={AUDIT_DB:db,AUDIT_USAGE_READ_TOKEN:'fixture',AUDIT_SNAPSHOTS:{},AUDIT_BROWSER:{},AUDIT_QUEUE_MODE:'enabled',AUDIT_QUEUE:{send:async body=>messages.push(structuredClone(body))},AUDIT_AI_PROVIDER:'granite',AUDIT_GRANITE_KEYED:'enabled',AUDIT_AI_GATEWAY_TOKEN:'fixture',AUDIT_RUBRIC_RELEASE:OPEN_RUBRIC_RELEASE_ID,AUDIT_CONTENT_RELEASE:CONTENT_FACTS_RELEASE_ID,AUDIT_PIPELINE_RELEASE:PIPELINE_VERSION};
   const runtime=createAuditQueueRuntime(env,{now,allowance,queueAllowance:{reserve:async()=>({accepted:true,duplicate:false})},workflow,snapshots,
     derive:(input,options)=>derivePreparedObservations(input,{...options,HTMLRewriter:HtmlTestRewriter}),assess:options=>runPreparedAudit({...options,fetch:fixtureFetch})});
-  const policyVersion=preparedAssessmentPolicy('granite',true);
-  const handle=createAuditService({store:createStore(db,{policyVersion,queueEnabled:true}),policyVersion,allowance,egress:{fetch(){throw Error('network disabled');}},secret:'x'.repeat(32),normalizeUrl:x=>{const u=new URL(x);if(!['http:','https:'].includes(u.protocol)) throw Error('invalid');return u.href;},now,browserFlow:workflow,requireBrowser:true,snapshotStore:snapshots,pipelineDb:db,enqueueAudit:id=>runtime.start(id)});
+  const policyVersion=preparedAssessmentPolicy('granite',true,rubricVersion);
+  const handle=createAuditService({store:createStore(db,{policyVersion,queueEnabled:true}),policyVersion,allowance,egress:{fetch(){throw Error('network disabled');}},secret:'x'.repeat(32),normalizeUrl:x=>{const u=new URL(x);if(!['http:','https:'].includes(u.protocol)) throw Error('invalid');return u.href;},now,browserFlow:workflow,requireBrowser:true,snapshotStore:snapshots,pipelineDb:db,enqueueAudit:id=>runtime.start(id,{rubricVersion})});
   let processing=false,closed=false;
   async function deliver(body,{deadLetter=false}={}) {let acked=false,retried=false;await runtime.consume({queue:deadLetter?'aeo-audit-checkpoints-dead':'aeo-audit-checkpoints',messages:[{body,ack(){acked=true;},retry(){retried=true;}}]});return {acked,retried};}
   async function pump(){if(processing||closed)return;processing=true;try {while(messages.length&&!closed){await new Promise(resolve=>setTimeout(resolve,deliveryDelayMs));const body=messages.shift();const result=await deliver(body);if(result.retried) throw Error('fixture queue retry');}} catch { /* A failed fixture job remains observable through its persisted state. */ } finally {processing=false;}}
@@ -82,9 +104,11 @@ export function createLocalReview({delayMs=1200,deliveryDelayMs=delayMs,autoCons
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const review=createLocalReview({delayMs:8000,deliveryDelayMs:1200,dbPath:join(mkdtempSync(join(tmpdir(),'aeo-progress-review-')),'review.sqlite')});
+  const rubricVersion = process.argv[2] === '--rubric-v4' ? '4.0.0' : '3.0.0';
+  const port = rubricVersion === '4.0.0' ? 4387 : 4383;
+  const review=createLocalReview({rubricVersion,delayMs:rubricVersion === '4.0.0' ? 1000 : 8000,deliveryDelayMs:1200,dbPath:join(mkdtempSync(join(tmpdir(),'aeo-progress-review-')),'review.sqlite')});
   createServer(async(req,res)=>{try {const chunks=[];for await(const chunk of req){chunks.push(chunk);if(Buffer.concat(chunks).length>4096) throw Error('request too large');}
     const request=new Request('http://localhost'+req.url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})});
     const response=await review.request(request);res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
-  } catch {res.writeHead(500);res.end();}}).listen(4383,'127.0.0.1',()=>process.stdout.write('Local fixture review listening on 127.0.0.1:4383\n'));
+  } catch {res.writeHead(500);res.end();}}).listen(port,'127.0.0.1',()=>process.stdout.write(`Local fixture review listening on 127.0.0.1:${port}\n`));
 }

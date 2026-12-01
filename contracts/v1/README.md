@@ -69,3 +69,11 @@ Use this mapping when `report.rubricVersion` is `"3.0.0"`. The wire version, rou
 New queued audits store each v3 component outcome in D1 before publication. The optional `checksCompletedAt` timestamp is present after the component outcomes are committed. A response can still be `pending` with `report: null` while the queue prepares publication. Continue polling `statusUrl` until the assessment is terminal. `completedAt` is the publication timestamp. An `incomplete` report may have both timestamps and an earned score, or a null score when no components were measured.
 
 The report API is the frontend's D1 read path. Raw model responses, queue messages, database bindings, and the internal report metadata are private.
+
+## Rubric 4.0.0
+
+The API envelope and grouped report shapes stay the same. Structure remains 40 points and Content remains 60 points. In `S2.product-markup`, `S2.syntax` is worth three points. In `S2.product-identity`, `S2.entity` is worth three points and `S3.identity` is worth two. Those rows no longer include `S2.json-ld` or `S2.variants`.
+
+The `C5` group contains `C5.clarity` and `C5.useful-detail`, worth five points each. Read status and verified points from the report and join `evidenceIds` to `report.evidence`. A verified finding can be scored. A coverage limitation leaves the check unmeasured and can carry a suggestion. Historical reports retain the catalog and component weights identified by their `rubricVersion`.
+
+Queued jobs retain their rubric version through delivery and publication. The existing public worker path selects rubric 3.0.0. For an offline queued review of 4.0.0, run `node scripts/local-progress-review.mjs --rubric-v4` with Node 24. The review uses a frozen product page and simulated model response.

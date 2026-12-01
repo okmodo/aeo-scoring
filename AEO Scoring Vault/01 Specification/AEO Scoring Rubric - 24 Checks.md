@@ -22,6 +22,8 @@ Rubric 3.0.0 presents **24 checks** across seven groups, with **40 Structure poi
 
 The rubric config and report contract govern grades, components, applicability and validation. The catalog governs displayed names and descriptions. The group notes include plain-language review guidance from the two local drafts. See [[01 Specification/AEO Incomplete Assessments and Earned Points|incomplete assessments]] and [[01 Specification/AEO Score Wording|score wording]].
 
+Rubric 4.0.0 is available for local review. It keeps the 40/60 split, consolidates the structured data quality points, and puts the former variant point toward matching the data to the audited product. Its 10-point **Clarity and useful detail** group evaluates the primary product page. A missing detail can affect the score when the relevant page evidence is sufficiently complete. [Rubric v4](../../config/rubric.v4.mjs) · [Customer catalog](../../contracts/catalog.v4.json) · [Wire contract](../../contracts/v1/README.md#rubric-400)
+
 [Rubric v3](../../config/rubric.v3.mjs) · [Report contract](../../contracts/report-contract.mjs) · [Catalog](../../contracts/catalog.v3.json) · [Scoring entry points](../../backend/scoring.mjs) · [Report contract tests](../../test/report-contract.test.mjs) · [Rubric regression tests](../../backend/revised-rubric.test.mjs)
 
 [[Start Here]]

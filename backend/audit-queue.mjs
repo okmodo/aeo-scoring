@@ -15,7 +15,7 @@ export function createAuditQueue({db, queue, reserveSend, runStep, finalize, mes
       .bind(row.audit_id,t,owner,t+AUDIT_QUEUE_LEASE_MS,code,row.sequence,row.state).first();
     if (!claimed) return false;
     try {
-      await finalize({auditId: row.audit_id, phase: claimed.phase, code, owner, sequence: claimed.sequence});
+      await finalize({auditId: row.audit_id, phase: claimed.phase, code, owner, sequence: claimed.sequence, rubricVersion: claimed.rubric_version});
       await db.prepare("UPDATE audit_queue_jobs SET state='complete',owner=NULL,lease_until=NULL,updated_at=?3 WHERE audit_id=?1 AND owner=?2 AND state='terminalizing'").bind(row.audit_id,owner,now()).run();
       return true;
     } catch (error) {
@@ -48,13 +48,15 @@ export function createAuditQueue({db, queue, reserveSend, runStep, finalize, mes
     }
   };
   return {
-    async start(auditId) {
+    async start(auditId, {rubricVersion = '3.0.0'} = {}) {
+      if (!['3.0.0','4.0.0'].includes(rubricVersion)) return {accepted:false,reason:'invalid_rubric_version'};
       const t=now();
-      const inserted=await db.prepare(`INSERT INTO audit_queue_jobs(audit_id,phase,sequence,state,updated_at,expires_at)
-        SELECT id,'capture',0,'staged',?2,MIN(expires_at,?2+?3) FROM audits WHERE id=?1 AND status='pending' AND created_at<=?2 AND expires_at>?2
-        ON CONFLICT(audit_id) DO NOTHING RETURNING audit_id`).bind(auditId,t,AUDIT_QUEUE_HORIZON_MS).first();
+      const inserted=await db.prepare(`INSERT INTO audit_queue_jobs(audit_id,phase,sequence,state,updated_at,expires_at,rubric_version)
+        SELECT id,'capture',0,'staged',?2,MIN(expires_at,?2+?3),?4 FROM audits WHERE id=?1 AND status='pending' AND created_at<=?2 AND expires_at>?2
+        ON CONFLICT(audit_id) DO NOTHING RETURNING audit_id`).bind(auditId,t,AUDIT_QUEUE_HORIZON_MS,rubricVersion).first();
       const row=await read(auditId);
       if (!row || row.expires_at<=t || row.state==='complete') return {accepted:false,reason:'audit_not_pending'};
+      if (!inserted && row.rubric_version !== rubricVersion) return {accepted:false,reason:'rubric_version_conflict'};
       if (!inserted) return row.state==='staged' ? {accepted:false,reason:'start_in_progress'} : {accepted:true,reason:'already_started'};
       let reservation;
       try { reservation=await reserveSend(); } catch (error) {
@@ -116,7 +118,7 @@ export function createAuditQueue({db, queue, reserveSend, runStep, finalize, mes
             WHERE audit_id=?1 AND sequence=?5 AND expires_at>?2 AND (state='waiting' OR (state='running' AND lease_until<=?2)) RETURNING *`)
             .bind(body.auditId,t,owner,t+AUDIT_QUEUE_LEASE_MS,body.sequence).first();
           if (!row) { retry(message); continue; }
-          const result=await runStep({auditId:row.audit_id,phase:row.phase,owner,sequence:row.sequence,body});
+          const result=await runStep({auditId:row.audit_id,phase:row.phase,owner,sequence:row.sequence,body,rubricVersion:row.rubric_version});
           if (!result || ![null,'prepare','assess'].includes(result.next) || (row.phase==='capture' && result.next!==null && result.next!=='prepare') || (row.phase==='prepare' && result.next!==null && result.next!=='assess') || (row.phase==='assess' && result.next!==null && result.next!=='assess')) throw Error('invalid_queue_transition');
           t=now();
           if (result.next===null && result.code) {

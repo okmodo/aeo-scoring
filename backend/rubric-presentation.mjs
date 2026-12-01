@@ -20,6 +20,8 @@ export const RUBRIC_V3_GROUPS = [
   { id:'C5', pillar:'content', rows:[['C5.consistency','C5.consistency'],['C5.claim-support','C5.claim-support']]},
 ];
 
+export const RUBRIC_V4_GROUPS = RUBRIC_V3_GROUPS.map(group => group.id === 'S2' ? {...group, rows:group.rows.map(row => row[0] === 'S2.product-markup' ? ['S2.product-markup','S2.syntax'] : row[0] === 'S2.product-identity' ? ['S2.product-identity','S2.entity','S3.identity'] : row)} : group.id === 'C5' ? {...group, rows:[['C5.clarity','C5.clarity'],['C5.useful-detail','C5.useful-detail']]} : group);
+
 const GROUP_ACTIONS = {
   S1:['Make the product page readable','Web developer'],
   S2:['Publish accurate product structured data','Web developer'],
@@ -29,14 +31,18 @@ const GROUP_ACTIONS = {
   C3:['Make buying terms clear','Commerce team'],
   C5:['Resolve conflicting facts and support claims','Product specialist'],
 };
+const V4_C5_ACTIONS = {
+  'C5.clarity': 'Make product details easier to understand',
+  'C5.useful-detail': 'Answer the buying question raised on the page',
+};
 
 const unique = values => [...new Set(values.filter(Boolean))];
 const sum = values => values.reduce((a,b) => a + b, 0);
 
-export function presentRubricV3(report) {
+function presentRubric(report, groups) {
   const source = new Map(report.criteria.flatMap(c => c.subchecks.map(s => [s.id, s])));
   const componentToRow = new Map();
-  const criteria = RUBRIC_V3_GROUPS.map(group => {
+  const criteria = groups.map(group => {
     const subchecks = group.rows.map(([id,...ids]) => {
       const components = ids.map(componentId => {
         componentToRow.set(componentId, {group:group.id, row:id});
@@ -70,18 +76,22 @@ export function presentRubricV3(report) {
     for (const componentId of fix.checkIds || []) {
       const mapping = componentToRow.get(componentId);
       if (!mapping) continue;
-      const entries = byGroup.get(mapping.group) || [];
+      const key = groups === RUBRIC_V4_GROUPS ? mapping.group + ':' + mapping.row : mapping.group;
+      const entries = byGroup.get(key) || [];
       entries.push({componentId, row:mapping.row});
-      byGroup.set(mapping.group, entries);
+      byGroup.set(key, entries);
     }
-    for (const [groupId, entries] of byGroup) {
-      const existing = fixesByGroup.get(groupId) || {id:`improve-${groupId.toLowerCase()}`, title:GROUP_ACTIONS[groupId][0], owner:GROUP_ACTIONS[groupId][1], checkIds:[], evidenceIds:[], conditions:[], componentIds:[], unresolved:false};
+    for (const [key, entries] of byGroup) {
+      const groupId = key.split(':')[0];
+      const [groupTitle, owner] = GROUP_ACTIONS[groupId];
+      const title = groups === RUBRIC_V4_GROUPS ? V4_C5_ACTIONS[entries[0].row] ?? groupTitle : groupTitle;
+      const existing = fixesByGroup.get(key) || {id:`improve-${key.toLowerCase().replace(':','-')}`, title, owner, checkIds:[], evidenceIds:[], conditions:[], componentIds:[], unresolved:false};
       existing.unresolved ||= fix.recoverablePoints == null;
       existing.checkIds.push(...entries.map(e => e.row));
       existing.componentIds.push(...entries.map(e => e.componentId));
       existing.evidenceIds.push(...(fix.evidenceIds || []));
       existing.conditions.push(fix.condition);
-      fixesByGroup.set(groupId, existing);
+      fixesByGroup.set(key, existing);
     }
   }
   const fixes = [...fixesByGroup.values()].map(({conditions,componentIds,unresolved,...fix}) => {
@@ -97,3 +107,6 @@ export function presentRubricV3(report) {
     notMeasured:rows.filter(c => c.status === 'not_measured').length,
     notApplicable:rows.filter(c => c.status === 'not_applicable').length, total:rows.length}};
 }
+
+export const presentRubricV3 = report => presentRubric(report, RUBRIC_V3_GROUPS);
+export const presentRubricV4 = report => presentRubric(report, RUBRIC_V4_GROUPS);

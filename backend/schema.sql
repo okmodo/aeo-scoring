@@ -252,7 +252,8 @@ CREATE TABLE IF NOT EXISTS audit_queue_jobs (
   sequence INTEGER NOT NULL DEFAULT 0,
   state TEXT NOT NULL CHECK (state IN ('staged','dispatching','waiting','running','terminalizing','complete')),
   owner TEXT, lease_until INTEGER, code TEXT,
-  updated_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+  rubric_version TEXT NOT NULL DEFAULT '3.0.0' CHECK(rubric_version IN ('3.0.0','4.0.0'))
 );
 CREATE INDEX IF NOT EXISTS audit_queue_expiry ON audit_queue_jobs(expires_at);
 

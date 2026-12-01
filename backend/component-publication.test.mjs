@@ -142,3 +142,19 @@ test('completed reports preserve the existing evidenced exclusion redistribution
   const row=sql.prepare("SELECT result_json FROM audit_check_results WHERE component_id='S1.delivery'").get();
   assert.deepEqual(delivery,JSON.parse(row.result_json));
 });
+
+test('v4 publication honors the queued version and publishes its own component inventory', async t => {
+  const {default: rubricV4} = await import('../config/rubric.v4.mjs');
+  const {sql,store}=fixtureStore(t);
+  sql.exec(`INSERT INTO audits (id,url,cache_key,status,created_at,expires_at) VALUES ('v4','https://example.com','v4','pending',1,1000);
+    INSERT INTO audit_queue_jobs (audit_id,phase,sequence,state,owner,lease_until,updated_at,expires_at,rubric_version)
+    VALUES ('v4','assess',2,'terminalizing','owner',100,2,90,'4.0.0');`);
+  const report={status:'incomplete',rubricVersion:rubricV4.version,criteria:rubricV4.criteria.map(group=>({pillar:group.pillar,subchecks:[{components:group.subchecks.map(({id})=>({id,status:'not_measured'}))}]}))};
+  const args={report,owner:'owner',sequence:2,now:3,assessedUrl:'https://example.com',terminalizing:true};
+  assert.equal(await store.stage('v4',{...args,report:{...report,rubricVersion:'3.0.0'}}).catch(()=>false),false);
+  assert.equal(await store.stage('v4',args),true);
+  assert.equal(await store.publish('v4',{owner:'owner',sequence:2,now:4,terminalizing:true}),true);
+  const saved=JSON.parse(sql.prepare('SELECT report_json FROM audits WHERE id=?').get('v4').report_json);
+  assert.equal(saved.rubricVersion,'4.0.0');
+  assert.ok(saved.criteria.flatMap(c=>c.subchecks.flatMap(s=>s.components)).some(c=>c.id==='C5.clarity'));
+});

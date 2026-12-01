@@ -81,7 +81,7 @@ function TestFinding({ check }: { check: CheckDetail }) {
         </div>
       )}
       {result === 'Pass' && <p>This test met all of its requirements in the information assessed.</p>}
-      {result === 'Not completed' && <p>This test has no pass or fail result. More page information or further assessment is needed.</p>}
+      {result === 'Not completed' && <><p>This test has no pass or fail result. More page information or further assessment is needed.</p>{check.guidance && check.guidance !== check.reason && !check.components.some(component => component.reason === check.guidance) && <div className="rd-test-change"><h4>Suggestion to review</h4><p>{check.guidance}</p><p className="rd-test-point-note">This suggestion is based on incomplete evidence and did not deduct points.</p></div>}</>}
       {check.components.length > 0 && <details><summary>Component findings</summary>{check.components.map(component => <div key={component.id}><strong>{component.id}</strong><p>{component.status.replaceAll('_', ' ')} · {component.points == null ? 'Points unavailable' : `${formatPoints(component.points)} of ${formatPoints(component.availablePoints ?? component.maxPoints)} points`}</p>{component.reason && <p>{component.reason}</p>}<Sources evidence={component.evidence} missing={component.missingEvidenceIds} /></div>)}</details>}
       <Sources evidence={check.evidence} missing={check.missingEvidenceIds} />
     </article>

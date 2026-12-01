@@ -48,7 +48,10 @@ export function findingsForTest(check: CheckDetail): Finding[] {
   const result = resultForTest(check);
   const findings: Finding[] = [];
   const reason = check.reason || check.exclusion;
-  if (reason) findings.push({ text: readableFinding(reason), label: 'Audit finding' });
+  if (reason && !(result === 'Fail' && reason === check.guidance)) findings.push({ text: readableFinding(reason), label: 'Audit finding' });
+  for (const component of check.components) {
+    if (component.reason && !(result === 'Fail' && component.reason === check.guidance)) findings.push({ text: readableFinding(component.reason), label: 'Audit finding' });
+  }
   for (const item of check.evidence) {
     const text = item.excerpt;
     if (!text.trim()) continue;

@@ -1,9 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLocalReview} from '../scripts/local-progress-review.mjs';
+import {validateReport} from '../contracts/report-contract.mjs';
 
 const auth={'authorization':'Bearer review123','content-type':'application/json'};
 const req=(path,init={})=>new Request('http://localhost'+path,{headers:auth,...init});
+
+test('a queued v4 product report publishes scored and incomplete findings from the same PDP', async () => {
+  const review = createLocalReview({rubricVersion:'4.0.0', delayMs:0, autoConsume:false});
+  try {
+    const response = await review.request(req('/api/v1/audits', {method:'POST', body:JSON.stringify({url:'https://example.com/trail-induction-kettle'})}));
+    assert.equal(response.status, 202);
+    const started = await response.json();
+    for (let delivery = 0; review.messages.length && delivery < 20; delivery++) {
+      assert.deepEqual(await review.deliver(review.messages.shift()), {acked:true, retried:false});
+    }
+    assert.equal(review.messages.length, 0);
+    const {status, report, progress} = await (await review.request(req(started.statusUrl))).json();
+    assert.equal(status, 'incomplete');
+    assert.equal(report.rubricVersion, '4.0.0');
+    assert.deepEqual(validateReport(report), {valid:true, errors:[]});
+    const byId = new Map(report.criteria.flatMap(group => group.subchecks.map(row => [row.id, row])));
+    assert.equal(byId.get('S2.product-markup').points, 3);
+    assert.equal(byId.get('S2.product-identity').points, 5);
+    const clarity = byId.get('C5.clarity');
+    assert.equal(clarity.status, 'measured');
+    assert.equal(clarity.points, 0);
+    assert.equal(clarity.availablePoints, 5);
+    assert.ok(report.evidence.some(item => clarity.evidenceIds.includes(item.id) && item.excerpt === 'Weight: 740.'));
+    const usefulDetail = byId.get('C5.useful-detail');
+    assert.equal(usefulDetail.status, 'not_measured');
+    assert.equal(usefulDetail.points, null);
+    assert.match(usefulDetail.reason, /could not verify/);
+    const suggestion = report.fixes.find(fix => fix.checkIds.includes('C5.useful-detail'));
+    assert.match(suggestion.condition, /minimum supported burner diameter/);
+    assert.equal(suggestion.recoverablePoints, null);
+    assert.equal(report.evidence.some(item => /Trail Griddle/.test(item.excerpt)), false);
+    assert.ok(progress.events.some(event => event.stage === 'scoring' && event.status === 'completed'));
+  } finally {
+    review.close();
+  }
+});
 
 test('local fixture service authenticates before accessing the queue',async()=>{
   const review=createLocalReview({delayMs:0,autoConsume:false});

@@ -39,7 +39,7 @@ export function createAuditQueueRuntime(env, {now=Date.now,allowance:givenAllowa
 
   const results = createAuditResultStore(db);
 
-  async function runStep({auditId,phase,owner,sequence}) {
+  async function runStep({auditId,phase,owner,sequence,rubricVersion}) {
     const audit = await readAudit(auditId);
     if(!audit || audit.status!=='pending') return {next:null};
     const retained = await readSnapshot(auditId);
@@ -91,7 +91,7 @@ export function createAuditQueueRuntime(env, {now=Date.now,allowance:givenAllowa
       throw Error('queue_result_sequence_mismatch');
     }
     if(retained?.prepared_state!=='ready') return {next:null,code:'assessment_timeout'};
-    const result = await assess({env,auditId,now,allowance,snapshots:snapshots(),derive,inspectDomain,inspectPolicies,queueLease:{owner,sequence}});
+    const result = await assess({env,auditId,now,allowance,snapshots:snapshots(),derive,inspectDomain,inspectPolicies,queueLease:{owner,sequence},rubricVersion});
     if (await results.pending(auditId)) return {next:'assess'};
     if(result.status==='yield') return {next:'assess'};
     if(result.status==='completed') return {next:null};
@@ -99,7 +99,7 @@ export function createAuditQueueRuntime(env, {now=Date.now,allowance:givenAllowa
     return {next:null,code:result.code??'assessment_timeout'};
   }
 
-  async function finalize({auditId,phase,code,owner,sequence}) {
+  async function finalize({auditId,phase,code,owner,sequence,rubricVersion}) {
     const audit = await readAudit(auditId);
     if(!audit || audit.status!=='pending') return;
     const pending = await results.pending(auditId);
@@ -126,7 +126,7 @@ export function createAuditQueueRuntime(env, {now=Date.now,allowance:givenAllowa
           programmaticStructure = scorePreparedFindings(input.snapshot,derived);
         }
         if (keyed && derived && hasSavedModelReply) {
-          assessment = await recoverKeyedAuditAssessment({ db, auditId, input, derived }).catch(()=>undefined);
+          assessment = await recoverKeyedAuditAssessment({ db, auditId, input, derived, rubricVersion }).catch(()=>undefined);
         } else if(retained.facts_state==='ready') {
           try {
             const facts = await store.readAssessment(auditId,'facts');
@@ -145,8 +145,8 @@ export function createAuditQueueRuntime(env, {now=Date.now,allowance:givenAllowa
         await record('scoring','running','report_building');
       } catch { /* Publication remains authoritative. */ }
       report = input
-        ? scoreAudit(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted,deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true,aiAssessment:keyed ? null : assessment,graniteAssessment:keyed ? assessment : null})
-        : scoreAudit({url:audit.url},{coverage:{html:false,usable:false}},{requireAiAssessment:true});
+        ? scoreAudit(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted,deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true,rubricVersion,aiAssessment:keyed ? null : assessment,graniteAssessment:keyed ? assessment : null})
+        : scoreAudit({url:audit.url},{coverage:{html:false,usable:false}},{requireAiAssessment:true,rubricVersion});
       assessedUrl = input?.snapshot.url ?? audit.url;
       report.status = 'incomplete';
       report.score = null;
