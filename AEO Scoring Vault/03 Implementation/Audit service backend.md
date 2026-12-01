@@ -9,7 +9,7 @@ sources:
 
 # Audit service backend
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[04 Operations/Repository handoff/Architecture and ownership|the current architecture]].
 
 The current backend pipeline, limits, ownership and release boundaries are specified in [complete-scoring-engine.md](Product%20extraction%20and%20scoring%20engine.md). The versioned response types and frozen examples are in [contracts/v1](../../contracts/v1/README.md).
 

@@ -10,5 +10,9 @@ sources:
 
 [[Start Here]]
 
+- [[05 Decisions/AEO Open Decisions|Open decisions]]
+- [[05 Decisions/AEO Main Is the Canonical Source]]
+- [[05 Decisions/AEO Production Admission Uses Account Estimates]]
+
 - [[05 Decisions/Phase 2 closure decision|Phase 2 closure decision]]
 - [[05 Decisions/User-started audits only|User-started audits only]]

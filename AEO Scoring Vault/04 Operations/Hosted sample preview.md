@@ -9,7 +9,7 @@ sources:
 
 # Hosted sample preview
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[04 Operations/Repository handoff|the current implementation and deployment handoff]].
 
 The Vite, React and TypeScript application demonstrates the report experience with one fictional running shoe. The optional URL stays in the browser and is never fetched or assessed. Progress, findings, evidence and recovery are illustrative; this is not a merchant audit. The sample scores 84.5/100: Structure 36.5/40 and Content 48/60. Its sample attributes and deductions are checked against the versioned rubric and reference arithmetic. The report presents conditional actions and the complete subcheck breakdown.
 

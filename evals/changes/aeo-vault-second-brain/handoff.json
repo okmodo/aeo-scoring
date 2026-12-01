@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "task": "Migrate AEO project documentation and GitHub context into an atomic Obsidian vault.",
+  "decisions": [
+    "Start Here routes current work. The original planning specification remains at its existing path, with legacy rubric notes marked historical.",
+    "All 65 frozen docs files map to vault notes. The manifest inventories 118 split sections, both local drafts, and the canonical Markdown retained in the repository.",
+    "Versioned code, contracts and tests govern implementation. GitHub governs live work and CI. Dated snapshots and historical notes retain provenance.",
+    "The GitHub import is a read-only public metadata snapshot. Raw bodies, logs and artifacts remain at GitHub. Projects require read:project and the wiki Git endpoint returned repository not found.",
+    "The untracked 24-check and wording drafts stayed in the original checkout. Verified context entered the vault; canonical customer copy resolves the llms.txt description discrepancy.",
+    "Independent review found that adding an npm script to package.json would mark the PR as Pages-affecting. A new branch with a separately committed plan imports the vault checks through the existing npm test entry point. The original plan and commits remain intact on codex/aeo-vault-second-brain.",
+    "The corrected diff introduces no publication target. An eventual authorized main merge still starts the existing production workflow and may release unrelated pending changes or bootstrap recorded live source."
+  ],
+  "constraints": [
+    "Preserve canonical code, workflow, evaluation records and fixtures. Do not change scoring, provider settings, repo protection, deployment configuration, or run live model calls.",
+    "Leave the original checkout and drafts intact. Do not merge or deploy. Keep private transcripts, secrets, and raw audit material out of the branch.",
+    "GitHub capture covers available records at the stated time; hosted retention, access, and deployment provenance constrain any status claim."
+  ],
+  "completed": [
+    "Committed the corrected immutable plan before applying source changes. The scope includes the canonical evaluation-guide link discovered in the first recovery.",
+    "Migrated the docs to Obsidian maps and sections and reconciled current rubric, score vocabulary, release guidance and decisions.",
+    "Fetched source and public GitHub metadata with read access, including all returned PRs, runs, jobs and deployment statuses; documented access gaps.",
+    "Interrupted at a229c2ac02fd5e391d85c3669c7ccd829b7ede74. The fresh exercise used only the corrected branch export and clean task files. recovery-export.json retains the exact exported instructions.",
+    "Implemented offline validation for frozen inventory, linked references, current 24 rubric rows and the metadata snapshot."
+  ],
+  "remaining": [
+    "Refresh volatile GitHub metadata when current status matters or when authorized Projects/wiki access becomes available.",
+    "Check the hosted PR evaluation and independent review on the submitted head. Operator merge and any resulting production release are outside this task."
+  ],
+  "state": "Feature branch codex/aeo-vault-context starts at main 28bda62ba57871ad982cfb55c8190d6bf52a2666. The exported checkpoint contained the committed docs migration and immutable corrected plan. Current trace covers npm evaluation commands only. GitHub collection, independent review, and fresh recovery have separate evidence. Local evaluation runs under Node 24.22.3.",
+  "resumeCommands": [
+    "git log --oneline origin/main..HEAD",
+    "npm ci --ignore-scripts --no-audit --no-fund",
+    "npm run evaluate -- --change aeo-vault-second-brain --base origin/main",
+    "npm run ci:gate -- origin/main"
+  ]
+}

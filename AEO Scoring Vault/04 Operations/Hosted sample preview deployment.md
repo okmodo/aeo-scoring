@@ -9,7 +9,7 @@ sources:
 
 # Hosted sample preview deployment
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[04 Operations/Production releases from main|the current release runbook]].
 
 This is a manual, post-review deployment of static sample data. It does not crawl sites or perform production scoring. CI must never deploy. Use only the Free plan, a newly created Pages Direct Upload project, and its `pages.dev` hostname. Do not change existing Workers, Pages projects, DNS, routes, domains, account subdomain, billing, secrets, or other Cloudflare services.
 

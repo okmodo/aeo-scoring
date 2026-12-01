@@ -1,10 +1,12 @@
 ---
 tags: [aeo-scoring, specification]
 updated: 2026-11-04
-status: agreed-planning
+status: historical
 ---
 
 # AEO Scoring Contract
+
+> Original rubric v1 planning. Use the [[01 Specification/AEO Scoring Rubric - 24 Checks|current rubric]] and [[01 Specification/AEO Incomplete Assessments and Earned Points|earned score rules]] for current reports.
 
 The assessment totals 100 points: Structure 40 and Content 60. It measures accessibility, completeness, and consistency against our published rubric, not actual AI citations, traffic, ranking, or a probability of recommendation. Published guidance supports practices; numerical weights remain our editorial choices.
 

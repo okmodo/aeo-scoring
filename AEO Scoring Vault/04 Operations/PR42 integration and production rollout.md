@@ -9,7 +9,7 @@ sources:
 
 # PR42 integration and production rollout
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[04 Operations/Production releases from main|the current release runbook]].
 
 PR42 is integrated with the already merged PR43 browser-retrieval backend, not deployed from its older7ab5ddb base. Category candidates remain strict product evidence; browser classification uses only scoped visible rendered product text. Later source/claim inspections still cover every retained section with origin-aware validation. Engine2.2.1 isolates changed candidate behavior.
 

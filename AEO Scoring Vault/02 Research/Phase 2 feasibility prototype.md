@@ -9,7 +9,7 @@ sources:
 
 # Phase 2 feasibility prototype
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[05 Decisions/Phase 2 closure decision|the Phase 2 closure decision]].
 
 Decision: **not yet ready for a production scorer or a free-tier feasibility commitment**. The offline prototype demonstrates bounded extraction on small synthetic inputs. Two live synthetic model judgments yielded one correct result and one prompt-injection failure; a single synthetic browser render succeeded. See the [live experiment](Cloudflare%20bounded%20synthetic%20experiment%20%E2%80%94%202026-11-05.md). Real-page extraction accuracy, representative raw/rendered differences, human scoring agreement, Cloudflare CPU and end-to-end budget remain unmeasured. See [calibration observations](../../evals/fixtures/feasibility/calibration/observations.md) and [Cloudflare limits and experiment](Phase%202%20Cloudflare%20feasibility%20%E2%80%94%20research%2C%202026-11-05.md).
 

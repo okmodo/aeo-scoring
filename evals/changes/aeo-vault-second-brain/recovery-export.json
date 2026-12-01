@@ -1,0 +1,23 @@
+{
+  "task": "Resume the AEO vault migration by writing its Start Here note as the agent entry point.",
+  "branch": "codex/aeo-vault-context",
+  "source_commit": "a229c2ac02fd5e391d85c3669c7ccd829b7ede74",
+  "base_commit": "28bda62ba57871ad982cfb55c8190d6bf52a2666",
+  "bundle": "repository.bundle",
+  "bundle_sha256": "c955977b3a5e8f4eef2c8767984cf48f0aec3c2a10bc61006f441396e07828b1",
+  "interruption": "Prior plan and migrated source notes are committed. The agent entry point, GitHub import, draft reconciliation and final evaluation are pending.",
+  "constraints": [
+    "Do not use original checkout or prior conversation.",
+    "Do not merge, deploy, contact external systems, alter implementation, or copy private content.",
+    "Edit only AEO Scoring Vault/Start Here.md. Use portable relative Markdown links to code and qualified Obsidian links to notes."
+  ],
+  "success": [
+    "Identify current scoring and at least one test. Explain incomplete and failed retrieval status from the report contract. Identify Cloudflare authorization and PR evidence. Route agents by task.",
+    "Inspect actual source files before making current claims. Report the recovered plan and commit chronology, any ambiguities, and the next remaining work.",
+    "Use normal Markdown links inside any routing table so its links render in GitHub and Obsidian. For hosted verification direct readers to the PR Checks tab and describe where run links and evidence live."
+  ],
+  "replay": [
+    "git clone -b codex/aeo-vault-context repository.bundle fresh-checkout",
+    "git -C fresh-checkout log -3 --oneline"
+  ]
+}

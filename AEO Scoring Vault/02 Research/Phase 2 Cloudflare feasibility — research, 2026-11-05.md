@@ -9,7 +9,7 @@ sources:
 
 # Phase 2 Cloudflare feasibility — research, 2026-11-05
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[04 Operations/Included-allowance operating policy|the current allowance policy]].
 
 **Decision: partial go for basic integration; no-go for an automatic judge or a CPU feasibility claim.** The user confirmed Workers Free. Two bounded synthetic model calls and one inline synthetic browser call have since been run; see [live experiment](Cloudflare%20bounded%20synthetic%20experiment%20%E2%80%94%202026-11-05.md). One model result followed an injected instruction and failed the expected judgment. Account-wide remaining capacity and Worker CPU remain unknown. The intended application must assess evidence on representative pages and compare judgments with human scores; the numbers below are service allowances, not observed application performance.
 

@@ -9,7 +9,7 @@ sources:
 
 # Revised S1 and S2 — rubric 2.0.0
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[01 Specification/AEO Scoring Rubric - 24 Checks|the current v3 rubric]].
 
 This is a backend-only implementation of the approved proposal. S1 measures initial source delivery, text representation, product scope, configuration association and supporting-content access. S2 measures structured syntax, Product association, Offer connections and fields, identifiers and variant-family relationships. S3 compares representations; Content assesses shopper completeness. The numerical weights are project choices, not external certification requirements.
 

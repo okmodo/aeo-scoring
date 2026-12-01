@@ -1208,6 +1208,27 @@
       "reason": "Canonical repository, component, contract, or fixture entry point"
     }
   ],
-  "drafts": [],
-  "inherited_link_gaps": []
+  "drafts": [
+    {
+      "source": "AEO Scoring Vault/01 Specification/AEO Scoring Rubric - 24 Checks.md",
+      "sha256": "3411e6909ebb3ecbc0267717613a2b16fcaccd576a4fb0c4d403bd50ceebce9e",
+      "note": "AEO Scoring Vault/01 Specification/AEO Scoring Rubric - 24 Checks.md",
+      "decision": "All 24 row IDs, component lists and nominal component weights agreed with checked-in rubric and report contract. Draft grading explanations are identified as such."
+    },
+    {
+      "source": "AEO-SCORE-WORDING-REVIEW.md",
+      "sha256": "ee30409c41485d6f2358adf5476829d9ef26201050c3f3bd0d5948f08845e1a8",
+      "note": "AEO Scoring Vault/01 Specification/AEO Score Wording.md",
+      "decision": "Use checked-in customer copy and code-backed score labels. The draft descriptions differed for S5.llms-txt. Full-credit interpretations are linked from the group notes."
+    }
+  ],
+  "inherited_link_gaps": [],
+  "historical_evaluation_links": [
+    {
+      "source": "evals/changes/usage-collector-reconciliation/review.md",
+      "historical_link": "../../../docs/usage-collector-access.md",
+      "target_note": "AEO Scoring Vault/04 Operations/Read-only Cloudflare billing access.md",
+      "reason": "Keep source-bound review evidence immutable. Its original link resolves at the frozen base."
+    }
+  ]
 }

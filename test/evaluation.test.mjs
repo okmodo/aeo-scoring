@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { validatePlan, validateTrace, validateHandoff, validateRun, validateExit, digestFiles, changedFiles, inScope } from '../scripts/evaluation.mjs';
+import './vault.test.mjs';
+
 const scenarios = JSON.parse(readFileSync('evals/fixtures/scenarios.json', 'utf8'));
 const template = JSON.parse(readFileSync('evals/templates/plan.json', 'utf8'));
 const checksum = data => createHash('sha256').update(data).digest('hex');

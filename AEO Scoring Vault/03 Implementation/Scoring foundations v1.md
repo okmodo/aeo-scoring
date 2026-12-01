@@ -9,7 +9,7 @@ sources:
 
 # Scoring foundations v1
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[01 Specification/AEO Scoring Rubric - 24 Checks|the current v3 rubric]].
 
 The versioned [rubric](../../config/rubric.v1.json) fixes 40 Structure and 60 Content points, criterion and subcheck allocations, anchors, evidence requirements and score limitations. Its linked sources support the underlying practices; the numerical allocations are editorial choices. The [category templates](Category%20templates%20v1.md) and [crawler policy](Crawler%20policy%2C%20version%201.0.0.md) provide the corresponding versioned pools. The vault's scoring contract remains the governing interpretation.
 

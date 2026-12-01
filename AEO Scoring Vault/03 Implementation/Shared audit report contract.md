@@ -1,6 +1,8 @@
 ---
 type: reference
-status: reference
+status: current
+owner: frontend and backend maintainers
+versions: "API v1, report contract 1.0.0, rubric 3.0.0"
 last_verified: 2026-11-30
 sources:
   - "https://github.com/okmodo/aeo-scoring/blob/28bda62ba57871ad982cfb55c8190d6bf52a2666/docs/shared-report-contract.md"

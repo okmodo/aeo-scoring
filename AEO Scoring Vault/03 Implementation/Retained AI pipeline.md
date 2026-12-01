@@ -9,7 +9,7 @@ sources:
 
 # Retained AI pipeline
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[03 Implementation/Queued audit checkpoints|the queue-based assessment]].
 
 Browse the sections below for the source material on this topic.
 

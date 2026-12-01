@@ -9,7 +9,7 @@ sources:
 
 # Live audit backend preview
 
-This records a prior investigation, release, or implementation. Follow [[Start Here]] for current behavior and operating rules.
+This records a prior investigation, release, or implementation. For current guidance, see [[04 Operations/Repository handoff|the current implementation and deployment handoff]].
 
 The preview runs the v1 API on a dedicated Workers Free Worker and D1 database. Its adapter trusts one operator-approved HTTPS product URL on the public Books to Scrape demo site and that origin's robots.txt. It rejects all other outbound destinations, including redirect hops. It uses standard HTTPS verification and does not implement IP pinning. Keep this adapter confined to known trusted origins. General public audit submissions still require a trusted transport with address pinning and live validation.
 
