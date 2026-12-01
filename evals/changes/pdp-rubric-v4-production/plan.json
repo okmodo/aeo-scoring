@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "pdp-rubric-v4-production",
+  "task": "Enable rubric v4 for new production audits using the supported keyed Granite queue and keep older audits on their stored versions.",
+  "scope": ["backend/public-worker.mjs", "backend/service.mjs", "backend/prepared-assessment-policy.mjs", "backend/prepared-assessment-consumer.mjs", "backend/public-worker.test.mjs", "backend/service.test.mjs", "backend/prepared-audit-queue-runtime.test.mjs", "scripts/local-progress-review.mjs", "test/queue-progress.test.mjs", "contracts/v1/README.md", "AEO Scoring Vault/**", "evals/changes/pdp-rubric-v4-production/**"],
+  "nonGoals": ["Changing production access, credentials, usage safeguards, existing reports, or model/billing policies", "Weakening the production release gate or applying schema changes from CI"],
+  "outcomes": [
+    {"id":"O1","description":"New publicly submitted audits through the keyed Granite queue use v4 and cannot reuse results cached under the old rubric policy.","verification":"automated","evidence":"Offline public routing and queue/cache regression."},
+    {"id":"O2","description":"The queued jobs admitted before activation retain rubric v3 and stored reports keep their original payload and lookup.","verification":"automated","evidence":"Existing migration and queue tests plus production routing regression."},
+    {"id":"O3","description":"Verified main source is released to the existing services, with the frontend capable of v4 before the scorer switches. Live evidence confirms v4 and the password gate.","verification":"human","evidence":"Cloudflare deployment readback and gated audit smoke test within approved safeguards."}
+  ],
+  "process": [
+    {"id":"P1","description":"Apply only the authorized additive migration, retain existing live runtime and bindings, and use an independently reviewed preflight and release procedure.","verification":"human","evidence":"Migration readback, independent review and release checks."}
+  ],
+  "styleEfficiency": [
+    {"id":"E1","description":"Reuse the existing keyed policy and queue versioning. Keep the rollout diff narrow.","verification":"human","evidence":"Independent review of changes and command coverage."}
+  ],
+  "commands":["npm run check","npm test","npm run test:exit","npm run test:backend","npm run test:queue-progress","npm run test:production-release"],
+  "exitTest":{"required":false,"reason":"This changes the rubric selected for new public audits, with no change to agent workflow, handoff, state export, or the production workflow code."}
+}
