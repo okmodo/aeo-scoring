@@ -73,7 +73,7 @@ export function buildLiveReportModel(assessment: Assessment): LiveReportModel {
     else if (check.fraction < 1) counts.partial++
     else counts.measured++
     const resolved = resolve(check.evidenceIds)
-    const copy = report.rubricVersion === '3.0.0'
+    const copy = ['3.0.0', '4.0.0'].includes(report.rubricVersion)
       ? getTestCopy(report.rubricVersion, check.id)!
       : check.presentation ?? getTestCopy(report.rubricVersion, check.id)!
     const measuredComponents = check.components?.filter(component => component.status === 'measured') ?? []

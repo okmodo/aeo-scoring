@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "task": "Implement and locally review PDP-only rubric 4.0.0 and its customer report.",
+  "state": "Feature branch codex/pdp-rubric-v4-review, based on origin/main at 2a9e1a8. Rubric 4.0.0 is explicitly selected by the local fixture runner and the public path still selects 3.0.0.",
+  "decisions": [
+    "Preserve 40 structure and 60 content points. Allocate 3 points to structured product data quality, 3 to product association, 2 to visible identity agreement, and 5 each to clarity and useful detail.",
+    "Verify absence only for sufficiently represented primary product sections. Withhold a second deduction when it relies on the same cited excerpt or issue identity. Report insufficient evidence as incomplete.",
+    "Pin rubric version in queued jobs and leave older report catalogs intact. Use synthetic capture and provider responses for the local review."
+  ],
+  "constraints": [
+    "Local deployment only. Preserve the password gate, usage safeguards, queue progress, and public v3 selection.",
+    "Migration 0016 adds the rubric version column required by the updated queue. An authorized production release would need a separately reviewed migration and frontend compatibility rollout before enabling v4.",
+    "The command trace covers evaluator commands. It does not record the earlier agent work, browser interactions, or local Docker setup. No live merchant fetch or model call was made. The initial sandboxed backend run could not bind loopback for the existing runtime tests."
+  ],
+  "completed": [
+    "Committed the plan before implementation. Terra agents implemented the scoring, queue and report pieces and independently reviewed the diff.",
+    "Verified that the local container blocks unauthenticated requests and that the browser's queued fixture report shows the new C5 labels, cited failure, points and separate unscored suggestion.",
+    "Added frozen model decisions and PDP cases, shared contract compatibility, and queue persistence/regression coverage.",
+    "Preserved the original local plan and implementation commits on codex/pdp-rubric-v4 and replayed the reviewed code after a new plan added the evaluation artifacts to scope. The untracked wording draft was excluded for the evaluation command using a temporary Git excludes file."
+  ],
+  "remaining": [
+    "Obtain hosted CI on the draft PR. No merge or production release is authorized in this change.",
+    "Real product page and live Granite behavior remain outside the local fixture review. Computed browser visibility and ambiguous product sections can limit the coverage needed for verified missing-detail results. Deduplication across distinct citations depends on the model giving a shared issue identity."
+  ],
+  "resumeCommands": [
+    "npm run evaluate -- --change pdp-rubric-v4-review --base origin/main",
+    "npm run test:queue-progress",
+    "npm run build",
+    "node scripts/local-progress-review.mjs --rubric-v4"
+  ]
+}

@@ -56,3 +56,15 @@ test('a complete text inventory does not turn unknown ProductGroup comparisons i
   assert.equal(findings[id].status,'not_measured',id);
  }
 });
+
+test('v4 scores recognized microdata through prepared extraction and publication',async()=>{
+ const {snapshot,derived}=await fixture(`<main><article class="product-detail" itemscope itemtype="https://schema.org/Product"><h1 itemprop="name">Canvas bag</h1><link itemprop="url" href="https://example.com/item"><p>Canvas bag for laptops.</p></article></main>`);
+ const product=scorePreparedProductStructure(snapshot,derived);
+ assert.equal(product['S2.syntax'].fraction,1);
+ assert.equal(product['S2.entity'].fraction,1);
+ const report=scoreAudit(snapshot,{}, {rubricVersion:'4.0.0',programmaticStructure:{product},requireAiAssessment:true});
+ const components=report.criteria.flatMap(c=>c.subchecks.flatMap(s=>s.components));
+ assert.equal(components.find(c=>c.id==='S2.syntax').points,3);
+ assert.equal(components.find(c=>c.id==='S2.entity').points,3);
+ assert.ok(!components.some(c=>['S2.json-ld','S2.variants'].includes(c.id)));
+});

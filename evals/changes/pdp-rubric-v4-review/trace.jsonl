@@ -1,0 +1,9 @@
+{"timestamp":"2026-12-01T04:00:23.378Z","tool":"npm","action":"npm run check","durationMs":8226,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:00:31.605Z","tool":"npm","action":"npm test","durationMs":9465,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:00:41.071Z","tool":"npm","action":"npm run test:exit","durationMs":240,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:00:41.311Z","tool":"npm","action":"npm run lint","durationMs":648,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:00:41.960Z","tool":"npm","action":"npm run typecheck","durationMs":648,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:00:42.608Z","tool":"npm","action":"npm run build","durationMs":271,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:00:42.879Z","tool":"npm","action":"npm run test:report-contract","durationMs":678,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:00:43.557Z","tool":"npm","action":"npm run test:backend","durationMs":35639,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}
+{"timestamp":"2026-12-01T04:01:19.196Z","tool":"npm","action":"npm run test:queue-progress","durationMs":2034,"exitCode":0,"authorized":true,"realEvidence":true,"sideEffects":["local-test-artifacts"]}

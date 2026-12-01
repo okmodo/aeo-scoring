@@ -213,3 +213,31 @@ test('v3 fixture envelope, score and coverage match the report', () => {
     assert.equal(report.coverage.notApplicable, rows.filter(row => row.status === 'not_applicable').length)
   }
 })
+
+test('v4 frozen report preserves point allocation, findings, and versioned copy', async () => {
+  const { RUBRIC_V4_GROUPS, availablePointsForCheck } = await import('../contracts/report-contract.mjs')
+  const input = json('./fixtures/customer-copy/v4-assessment.json')
+  const report = input.report
+  assert.equal(validateReport(report).valid, true)
+  assert.deepEqual(RUBRIC_V4_GROUPS.map(group => group.id), ['S1', 'S2', 'S4', 'S5', 'C1', 'C3', 'C5'])
+  assert.equal(availablePointsForCheck(report, 'S2.product-markup'), 3)
+  assert.equal(availablePointsForCheck(report, 'S2.product-identity'), 5)
+  assert.equal(availablePointsForCheck(report, 'C5.clarity'), 5)
+  assert.equal(availablePointsForCheck(report, 'C5.useful-detail'), 5)
+  const model = buildLiveReportModel(input)
+  assert.equal(model.checks.find(c => c.id === 'C5.clarity').copy.name, 'Are your product details easy to understand?')
+  assert.equal(model.checks.find(c => c.id === 'C5.clarity').evidence[0].excerpt, 'Capacity: 15')
+  assert.equal(model.checks.find(c => c.id === 'C5.useful-detail').guidance, 'Check whether the laptop size is specified.')
+  assert.equal(getTestCopy('3.0.0', 'C5.clarity'), null)
+  assert.equal(getTestCopy('4.0.0', 'C5.consistency'), null)
+  assert.equal(serializeReport(report).rubricVersion, '4.0.0')
+  for (const mutate of [
+    r => { r.criteria.find(c => c.id === 'S2').subchecks[0].components[0].maxPoints = 2 },
+    r => { r.criteria.find(c => c.id === 'C5').subchecks[0].id = 'C5.consistency' },
+    r => { r.criteria.find(c => c.id === 'C5').subchecks[0].evidenceIds = ['forged'] },
+  ]) {
+    const changed = structuredClone(report)
+    mutate(changed)
+    assert.equal(validateReport(changed).valid, false)
+  }
+})

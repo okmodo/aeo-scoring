@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "Migrate the production queue and activate rubric v4 for new audits.",
+  "state": "Migration 0016 was applied to the verified live database after explicit approval. The schema readback confirmed the non-null column and the 3.0.0 default. The public activation targets PR 89.",
+  "decisions": [
+    "Use v4 only on the existing keyed Granite queue path. Use the same versioned policy identity for new audit cache keys and prepared assessments.",
+    "Keep each existing audit on its persisted rubric. Verify fresh production source metadata and preserve all Worker bindings and the 1000 ms CPU cap.",
+    "The automatic release intentionally stops on the migration diff. Use the existing release adapters in a separately approved manual release after the merged production verification job passes. Publish and verify Pages before activating the Worker."
+  ],
+  "constraints": [
+    "Keep the password gate, account allowance safeguards, and report retention unchanged. Do not change Cloudflare products or billing policy.",
+    "Retain the automated migration stop and protected release policy. Smoke tests must use the ordinary guarded public endpoint."
+  ],
+  "completed": [
+    "Confirmed the prior Worker uses a named queue insert compatible with the additive migration. Applied the version-controlled schema statement and verified the result.",
+    "Added offline regression coverage for the v3 and v4 cache boundary, an in-flight v3 audit delivered alongside v4 and lookup of the original report.",
+    "The command trace covers evaluation commands. Cloudflare operations, preflight and review are outside the command trace."
+  ],
+  "remaining": [
+    "Refresh source-bound evaluation for both plans, get CI for the exact PR head, and merge as authorized.",
+    "Verify main, publish Pages and the Worker, and confirm a fresh production audit publishes rubric v4 when usage admission allows."
+  ],
+  "resumeCommands": [
+    "npm run evaluate -- --change pdp-rubric-v4-production --base origin/main",
+    "npm run evaluate -- --change pdp-rubric-v4-review --base origin/main",
+    "npm run test:queue-progress"
+  ]
+}

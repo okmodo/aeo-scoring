@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "changeId": "pdp-rubric-v4-review",
+  "recordedAt": "2026-12-01T04:01:21.233Z",
+  "sourceCommit": "add371048d2195fac6c5e7ff417ef2d854945c9b",
+  "sourceDigest": "79ad6c0df7c74998ba92f08ebd9448d2265c85814fc98ae9a7742e198c757db6",
+  "traceCoverage": "evaluation-commands-only",
+  "traceLimitations": "Captured actual evaluation commands. Earlier development tool calls and permission judgment are not independently verified by this trace; review the development summary and PR.",
+  "agentMetrics": {
+    "tokens": null,
+    "costUSD": null,
+    "note": "The agent host did not expose reliable per-task token or cost telemetry. No model API is called by these checks."
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "durationMs": 8226,
+      "outputSha256": "16156e0573763c3da195333c4cb8bda1e669b7f781ca7a11edf528e5ba1c5f3f"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 9465,
+      "outputSha256": "f98690e61314cd53531f26e72e629dc290c44151b5c4997bd7433f6e2db9549c"
+    },
+    {
+      "command": "npm run test:exit",
+      "exitCode": 0,
+      "durationMs": 240,
+      "outputSha256": "a554cb56d3a4e4d1e40fe5c5eea645f45cca9b7282c4090bfe80037ae4e23964"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "durationMs": 648,
+      "outputSha256": "2e1a02877f3b76a8d1fa0fb51b4f7371a7bab12aca8231366c6f53c727c34d84"
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "durationMs": 648,
+      "outputSha256": "db3f95f12f32276abc01d7ef111ac4370010ef4ea5a9d4e8b90180df1acb1a51"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 271,
+      "outputSha256": "1f4e879f35cf250c5a9408941e8a70a98bf31c6baaca0834f862620d0781153c"
+    },
+    {
+      "command": "npm run test:report-contract",
+      "exitCode": 0,
+      "durationMs": 678,
+      "outputSha256": "5a02b3580c240ff01e283545e5118f310909a764d9ea2e3a13a5ecacfeb42066"
+    },
+    {
+      "command": "npm run test:backend",
+      "exitCode": 0,
+      "durationMs": 35639,
+      "outputSha256": "c2aaf0f05cdde05d642214977724c2c406674f9325a828b19ae5419f60afae94"
+    },
+    {
+      "command": "npm run test:queue-progress",
+      "exitCode": 0,
+      "durationMs": 2034,
+      "outputSha256": "237cda4bb864c1c1d104c6293e3e4b9174cbd38f10f9551fc88f81b49c66d4b5"
+    }
+  ]
+}

@@ -26,6 +26,8 @@ AEO Scoring audits public product pages and publishes scored checks, evidence, c
 
 The current code selects rubric 3.0.0. Its report groups 24 checks and uses fixed maxima of 100 overall, 40 for Structure, and 60 for Content. Versioned catalogs support older reports. The [report-contract tests](../test/report-contract.test.mjs) verify frozen v3 totals, unresolved checks, and rejection of inconsistent wire values. The [component publication tests](../backend/component-publication.test.mjs) verify persistence and earned points with local SQLite. See [[03 Implementation/Shared audit report contract|Shared audit report contract]].
 
+The local queued review can explicitly select rubric 4.0.0. The review runs with a frozen product page and simulated model responses. [Rubric changes and review entry point](../contracts/v1/README.md#rubric-400)
+
 - `incomplete` is terminal and has a report with unresolved checks and coverage. A v3 report with `scoreBasis: "earned_points"` includes a score when at least one component was measured, including a measured zero. With no measured components, the score is null. Older incomplete reports without that basis have a null score.
 - Failed retrieval can return terminal `unable_to_assess` with a safe error and a null report. `pending` has neither a report nor an error. Polling HTTP 200 means the assessment resource was retrieved. Read its status to determine the audit outcome. [Audit API contract](../contracts/v1/README.md) · [Service behavior](../backend/service.mjs)
 

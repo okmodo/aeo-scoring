@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "changeId": "pdp-rubric-v4-production",
+  "recordedAt": "2026-12-01T04:00:23.162Z",
+  "sourceCommit": "add371048d2195fac6c5e7ff417ef2d854945c9b",
+  "sourceDigest": "79ad6c0df7c74998ba92f08ebd9448d2265c85814fc98ae9a7742e198c757db6",
+  "traceCoverage": "evaluation-commands-only",
+  "traceLimitations": "Captured actual evaluation commands. Earlier development tool calls and permission judgment are not independently verified by this trace; review the development summary and PR.",
+  "agentMetrics": {
+    "tokens": null,
+    "costUSD": null,
+    "note": "The agent host did not expose reliable per-task token or cost telemetry. No model API is called by these checks."
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "durationMs": 8354,
+      "outputSha256": "9d9ba98eef58e347a69b129e51d12a6d8baa55e54e30404ed7098090163eb846"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 9541,
+      "outputSha256": "9023aa112377dda2e40070a2dce16feb712bf74962644bcc3bd6b3c563175f19"
+    },
+    {
+      "command": "npm run test:exit",
+      "exitCode": 0,
+      "durationMs": 245,
+      "outputSha256": "a491d11f8d81d27beb0bfe739ed749c8be61c43d4b0403a86e238282ec8df4fa"
+    },
+    {
+      "command": "npm run test:backend",
+      "exitCode": 0,
+      "durationMs": 35532,
+      "outputSha256": "00b479c58d46719343a75af3753c75d9d4c2ec93fdcb64e232818a1cc6deb211"
+    },
+    {
+      "command": "npm run test:queue-progress",
+      "exitCode": 0,
+      "durationMs": 1675,
+      "outputSha256": "d1dc0ec3e0c8c3395cc3ac22b4f43000bf4c8f4386a82d1555492ebacfb7e473"
+    },
+    {
+      "command": "npm run test:production-release",
+      "exitCode": 0,
+      "durationMs": 171,
+      "outputSha256": "99b91b1c935aa873dddd88676254dbbf95fbc57f0e2ddc7b354499c1b4c7c4e0"
+    }
+  ]
+}

@@ -3,14 +3,17 @@ import rubric2 from '../config/rubric.v2.json' with { type: 'json' };
 import copy1 from './catalog.v1.json' with { type: 'json' };
 import copy2 from './catalog.v2.json' with { type: 'json' };
 import copy3 from './catalog.v3.json' with { type: 'json' };
+import copy4 from './catalog.v4.json' with { type: 'json' };
+import rubric4 from '../config/rubric.v4.mjs';
 
 
-export const SUPPORTED_RUBRIC_VERSIONS = Object.freeze(['1.0.0', '2.0.0', '3.0.0']);
+export const SUPPORTED_RUBRIC_VERSIONS = Object.freeze(['1.0.0', '2.0.0', '3.0.0', '4.0.0']);
 const catalogs = new Map([[rubric1.version, [rubric1, copy1]], [rubric2.version, [rubric2, copy2]]]);
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const close = (a, b) => Math.abs(a - b) < 1e-6;
 
 export function getTestCopy(version, id) {
+  if (version === '4.0.0') return Object.hasOwn(copy4, id) && fullCreditFor(id, v4RowDefinitions, v4SourceDefinitions) ? { ...copy4[id], fullCredit: fullCreditFor(id, v4RowDefinitions, v4SourceDefinitions) } : null;
   if (version === '3.0.0') return Object.hasOwn(copy3, id) && v3FullCredit(id) ? { ...copy3[id], fullCredit: v3FullCredit(id) } : null;
   const entry = catalogs.get(version);
   if (!entry || !Object.hasOwn(entry[1], id)) return null;
@@ -20,7 +23,7 @@ export function getTestCopy(version, id) {
 
 // Derive the engine's effective weight, including redistribution after exclusions.
 export function availablePointsForCheck(report, id) {
-  if (report?.rubricVersion === '3.0.0') return v3AvailablePoints(report, id);
+  if (report?.rubricVersion === '3.0.0' || report?.rubricVersion === '4.0.0') return validateGroupedReport(report).valid ? report.criteria.flatMap(c => c.subchecks).find(c => c.id === id)?.availablePoints ?? null : null;
   const rubric = catalogs.get(report?.rubricVersion)?.[0];
   const criterionDef = rubric?.criteria.find(c => c.subchecks.some(s => s.id === id));
   const def = criterionDef?.subchecks.find(s => s.id === id);
@@ -39,7 +42,7 @@ export function availablePointsForCheck(report, id) {
 
 // Validate untrusted wire data without placing merchant content in diagnostics.
 export function validateReport(report) {
-  if (report?.rubricVersion === '3.0.0') return validateV3Report(report);
+  if (report?.rubricVersion === '3.0.0' || report?.rubricVersion === '4.0.0') return validateGroupedReport(report);
   const errors = [];
   if (!report || typeof report !== 'object' || Array.isArray(report)) return { valid: false, errors: ['Invalid report'] };
   const entry = catalogs.get(report.rubricVersion);
@@ -95,7 +98,7 @@ export function validateReport(report) {
 export function serializeReport(report) {
   const result = validateReport(report);
   if (!result.valid) throw new TypeError(`Invalid report: ${result.errors.join('; ')}`);
-  if (report.rubricVersion === '3.0.0') return { ...report, contractVersion: '1.0.0' };
+  if (report.rubricVersion === '3.0.0' || report.rubricVersion === '4.0.0') return { ...report, contractVersion: '1.0.0' };
   return { ...report, contractVersion: '1.0.0', criteria: report.criteria.map(c => ({ ...c, subchecks: c.subchecks.map(s => ({ ...s, presentation: getTestCopy(report.rubricVersion, s.id) })) })) };
 }
 
@@ -124,10 +127,22 @@ export const RUBRIC_V3_GROUPS = [
 
 
 
+export const RUBRIC_V4_GROUPS = RUBRIC_V3_GROUPS.map(group => group.id === 'S2' ? { ...group, rows: [
+  ['S2.product-markup', 'S2.syntax'], ['S2.product-identity', 'S2.entity', 'S3.identity'],
+  ...group.rows.slice(2),
+] } : group.id === 'C5' ? { ...group, rows: [['C5.clarity', 'C5.clarity'], ['C5.useful-detail', 'C5.useful-detail']] } : group);
+
 // Scoring boundaries stay at the original criterion even when a row joins sources.
 const sourceCriteria = rubric2.criteria.filter(c => c.id !== 'S8').concat([{ id: 'S2-json-ld', pillar: 'structure', maxPoints: 1, subchecks: [{ id: 'S2.json-ld', maxPoints: 1, full: 'On-page initial or rendered HTML contains parseable Schema.org Product or ProductGroup JSON-LD.' }] }]);
 const sourceDefinitions = new Map(sourceCriteria.flatMap(c => c.subchecks.map(s => [s.id, { ...s, criterion: c.id }])));
 const rowDefinitions = new Map(RUBRIC_V3_GROUPS.flatMap(g => g.rows.map(([id, ...components]) => [id, { group: g.id, pillar: g.pillar, components }])));
+const v4SourceCriteria = rubric4.criteria;
+const v4SourceDefinitions = new Map(v4SourceCriteria.flatMap(c => c.subchecks.map(s => [s.id, { ...s, criterion: c.id }])));
+const v4RowDefinitions = new Map(RUBRIC_V4_GROUPS.flatMap(g => g.rows.map(([id, ...components]) => [id, { group: g.id, pillar: g.pillar, components }])));
+const fullCreditFor = (id, rows, definitions) => {
+  const row = rows.get(id);
+  return row ? row.components.map(component => definitions.get(component)?.full ?? '').join(' ') : null;
+};
 const v3Finite = n => typeof n === 'number' && Number.isFinite(n);
 const v3Close = (a, b) => v3Finite(a) && v3Finite(b) && Math.abs(a - b) < 1e-6;
 const v3Strings = a => Array.isArray(a) && a.every(x => typeof x === 'string');
@@ -146,10 +161,19 @@ export function v3AvailablePoints(report, id) {
 }
 
 export function validateV3Report(report) {
+  return report?.rubricVersion === '3.0.0' ? validateGroupedReport(report) : { valid: false, errors: ['Unsupported rubric version'] };
+}
+
+function validateGroupedReport(report) {
+  const isV4 = report?.rubricVersion === '4.0.0';
+  const groups = isV4 ? RUBRIC_V4_GROUPS : RUBRIC_V3_GROUPS;
+  const rows = isV4 ? v4RowDefinitions : rowDefinitions;
+  const definitions = isV4 ? v4SourceDefinitions : sourceDefinitions;
+  const criteria = isV4 ? v4SourceCriteria : sourceCriteria;
   const errors = [];
   const bad = message => { if (!errors.includes(message)) errors.push(message); };
   if (!report || typeof report !== 'object' || Array.isArray(report)) return { valid: false, errors: ['Invalid report'] };
-  if (report.rubricVersion !== '3.0.0') return { valid: false, errors: ['Unsupported rubric version'] };
+  if (!['3.0.0', '4.0.0'].includes(report.rubricVersion)) return { valid: false, errors: ['Unsupported rubric version'] };
   if (report.contractVersion !== undefined && report.contractVersion !== '1.0.0') bad('Unsupported report contract version');
   if (!['complete', 'incomplete'].includes(report.status)) bad('Invalid report status');
   for (const key of ['productName', 'category', 'variant', 'market', 'currency']) if (!(report[key] === null || typeof report[key] === 'string')) bad('Invalid report context');
@@ -161,19 +185,19 @@ export function validateV3Report(report) {
   let total = 0, measuredComponents = 0;
   const pillars = { structure: 0, content: 0 };
   for (const group of report.criteria) {
-    const def = RUBRIC_V3_GROUPS.find(g => g.id === group?.id);
+    const def = groups.find(g => g.id === group?.id);
     if (!def || seenGroups.has(group.id) || group.pillar !== def.pillar || !Array.isArray(group.subchecks)) { bad('Invalid group'); continue; }
     seenGroups.add(group.id);
     if (!sameSet(group.subchecks.map(c => c?.id), def.rows.map(r => r[0]))) bad('Invalid group rows');
     let groupMax = 0, groupPoints = 0;
     for (const row of group.subchecks) {
-      const rd = rowDefinitions.get(row?.id);
+      const rd = rows.get(row?.id);
       if (!rd || rd.group !== group.id || seenRows.has(row.id) || !Array.isArray(row.components)) { bad('Invalid row'); continue; }
       seenRows.add(row.id);
       if (!sameSet(row.components.map(c => c?.id), rd.components)) bad('Invalid row components');
       let rowMax = 0, available = 0, earned = 0;
       for (const component of row.components) {
-        const cd = sourceDefinitions.get(component?.id);
+        const cd = definitions.get(component?.id);
         if (!cd || !rd.components.includes(component.id) || sources.has(component.id)) { bad('Invalid component'); continue; }
         sources.set(component.id, component);
         if (!v3Close(component.maxPoints, cd.maxPoints) || !v3Finite(component.availablePoints) || component.availablePoints < 0 || component.availablePoints > 100) bad('Invalid component points');
@@ -195,8 +219,8 @@ export function validateV3Report(report) {
     if (!v3Close(group.maxPoints, groupMax) || !v3Close(group.points, groupPoints) || typeof group.complete !== 'boolean') bad('Invalid group totals');
     total += groupPoints; pillars[group.pillar] += groupPoints;
   }
-  if (seenGroups.size !== RUBRIC_V3_GROUPS.length || seenRows.size !== rowDefinitions.size || sources.size !== sourceDefinitions.size) bad('Missing report checks');
-  for (const criterion of sourceCriteria) {
+  if (seenGroups.size !== groups.length || seenRows.size !== rows.size || sources.size !== definitions.size) bad('Missing report checks');
+  for (const criterion of criteria) {
     const components = criterion.subchecks.map(s => sources.get(s.id));
     if (components.some(c => !c)) continue;
     const unresolved = components.some(c => c.status === 'not_measured');
@@ -207,10 +231,10 @@ export function validateV3Report(report) {
     }
   }
   for (const group of report.criteria) {
-    const def = RUBRIC_V3_GROUPS.find(g => g.id === group?.id);
+    const def = groups.find(g => g.id === group?.id);
     if (!def || !Array.isArray(group.subchecks)) continue;
     const complete = def.rows.flatMap(r => r.slice(1)).every(id => {
-      const component = sources.get(id), criterion = sourceCriteria.find(c => c.id === sourceDefinitions.get(id)?.criterion);
+      const component = sources.get(id), criterion = criteria.find(c => c.id === definitions.get(id)?.criterion);
       return component && criterion && criterion.subchecks.every(s => sources.get(s.id)?.status !== 'not_measured') && criterion.subchecks.some(s => sources.get(s.id)?.status !== 'not_applicable');
     });
     if (group.complete !== complete) bad('Invalid group completion');

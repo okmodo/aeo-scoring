@@ -67,3 +67,21 @@ test('dead letter terminalizes an initial send interrupted before activation',as
  assert.ok(dead.acked);assert.equal(f.steps.length,0);
  assert.equal(f.finals[0].code,'queue_initial_dispatch_unconfirmed');
 });
+
+test('rubric version is pinned durably across deliveries and terminal recovery',async()=>{
+ const f=fixture();
+ assert.deepEqual(await f.worker.start('a',{rubricVersion:'4.0.0'}),{accepted:true});
+ assert.equal((await f.worker.pending('a')).rubric_version,'4.0.0');
+ assert.equal((await f.worker.start('a')).reason,'rubric_version_conflict');
+ const m=f.message({auditId:'a',sequence:0,rubricVersion:'3.0.0'});await f.worker.handle({messages:[m]});
+ assert.equal(f.steps[0].rubricVersion,'4.0.0');
+ const dead=f.message({auditId:'a',sequence:1});await f.worker.handle({messages:[dead]},{deadLetter:true});
+ assert.equal(f.finals[0].rubricVersion,'4.0.0');
+});
+test('migration pins existing queued audits to v3',()=>{
+ const sql=new DatabaseSync(':memory:');
+ sql.exec(readFileSync(new URL('./migrations/0012-audit-queue.sql',import.meta.url),'utf8'));
+ sql.exec("INSERT INTO audit_queue_jobs(audit_id,phase,state,updated_at,expires_at) VALUES('old','assess','waiting',0,100)");
+ sql.exec(readFileSync(new URL('./migrations/0016-queue-rubric-version.sql',import.meta.url),'utf8'));
+ assert.equal(sql.prepare('SELECT rubric_version FROM audit_queue_jobs').get().rubric_version,'3.0.0');
+});

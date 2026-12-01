@@ -37,7 +37,7 @@ export interface CheckComponent {
 }
 
 export interface Subcheck extends CheckComponent {
-  // Supplied by rubric 3.0.0. An unresolved combined row can still have verified points.
+  // Supplied by grouped rubric versions 3.0.0 and 4.0.0. An unresolved combined row can still have verified points.
   earnedPoints?: number
   components?: CheckComponent[]
   presentation?: { name: string; description: string; improve: string; fullCredit: string }

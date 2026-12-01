@@ -1,6 +1,7 @@
 import service, { handleAuditRequest, runPreparation } from './service.mjs';
 import { runPreparedAudit } from './prepared-assessment-consumer.mjs';
 import { createAuditQueueRuntime } from './audit-queue-runtime.mjs';
+import { newAuditRubricVersion } from './prepared-assessment-policy.mjs';
 import { createPublicEgress, normalizePublicTarget } from './public-egress.mjs';
 
 // The fallback only permits offline Node tests to import this module; Workers
@@ -81,10 +82,11 @@ async function handleProtectedRequest(request, env, ctx, path, method) {
 
 function handleBoundAuditRequest(request, env, ctx) {
   const queueRequired = env.AUDIT_QUEUE_MODE === 'enabled';
+  const rubricVersion = newAuditRubricVersion(env);
   const enqueueAudit = queueRequired && env.AUDIT_QUEUE?.send
-    ? id => createAuditQueueRuntime(env).start(id)
+    ? id => createAuditQueueRuntime(env).start(id, {rubricVersion})
     : undefined;
-  return handleAuditRequest(request, env, ctx, {egress,normalizeUrl:normalizePublicTarget,requireBrowser:true,queueRequired,enqueueAudit});
+  return handleAuditRequest(request, env, ctx, {egress,normalizeUrl:normalizePublicTarget,requireBrowser:true,queueRequired,enqueueAudit,rubricVersion});
 }
 
 function routeMethod(path) {

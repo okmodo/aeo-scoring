@@ -63,6 +63,13 @@ test('live report renders real state, actions, evidence and cache context safely
   try {
     const { LiveReport } = await vite.ssrLoadModule('/src/live-report/LiveReport.tsx')
     const render = assessment => renderToStaticMarkup(React.createElement(LiveReport, { assessment, onBack() {} }))
+    const v4 = JSON.parse(readFileSync(new URL('./fixtures/customer-copy/v4-assessment.json', import.meta.url)))
+    const v4Html = render(v4)
+    assert.match(v4Html, /Are your product details easy to understand\?/)
+    assert.match(v4Html, /The measurement has no unit\./)
+    assert.match(v4Html, /Capacity: 15/)
+    assert.match(v4Html, /Add the verified capacity unit\./)
+    assert.match(v4Html, /Would more detail help shoppers decide\?/)
     const pending = fixture('assessment-incomplete')
     pending.status = 'pending'
     pending.report = null

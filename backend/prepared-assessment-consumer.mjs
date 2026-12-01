@@ -28,13 +28,14 @@ const safeCode=error=>/^[a-z][a-z0-9_]{0,63}$/.test(error?.code||'')?error.code:
 // Only this consumer performs AI work. Preparation readiness is never changed.
 // Dependencies are injectable for offline tests; production uses canonical guards.
 export async function runPreparedAudit({env,auditId,now=Date.now,allowance:givenAllowance,snapshots:givenSnapshots,jobs:givenJobs,
-  queueLease,modelProvider,fetch:fetchImpl,engine=runPreparedAssessmentStep,scorePage=scoreAudit,derive=derivePreparedObservations,inspectDomain,inspectPolicies}={}) {
+  queueLease,rubricVersion='3.0.0',modelProvider,fetch:fetchImpl,engine=runPreparedAssessmentStep,scorePage=scoreAudit,derive=derivePreparedObservations,inspectDomain,inspectPolicies}={}) {
   if(!validId(auditId)||!env?.AUDIT_DB)return{status:'skipped',code:'invalid_audit'};
   const db=env.AUDIT_DB,config=scope(env),allowance=givenAllowance??createAnalyticsAllowanceGuard(db,config);
   const provider=configuredAssessmentProvider(env.AUDIT_AI_PROVIDER);
   if (!provider && !queueLease) return {status:'skipped',code:'invalid_assessment_provider'};
   const keyed=keyedGraniteEnabled(env);
-  const policyVersion=preparedAssessmentPolicy(provider,keyed);
+  if (!['3.0.0','4.0.0'].includes(rubricVersion) || (rubricVersion === '4.0.0' && !keyed)) return {status:'skipped',code:'invalid_rubric_version'};
+  const policyVersion=preparedAssessmentPolicy(provider,keyed,rubricVersion);
   const reservation='prepared-worker-'+crypto.randomUUID();
   const admitted=await allowance.reserve({id:reservation,costs:COSTS,now:now()}).catch(()=>null);
   if(!admitted?.accepted||admitted.duplicate!==false)return{status:'waiting',code:'usage_admission_denied'};
@@ -48,7 +49,7 @@ export async function runPreparedAudit({env,auditId,now=Date.now,allowance:given
     if(!report){
       await record('scoring','running','report_building');
       if (input && derived === undefined) derived = await derive(input, {keyed}).catch(()=>null);
-      report=input ? scorePage(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted,deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true}) : scorePage({url:audit.url,status:200,contentType:'text/html'},empty(),{requireAiAssessment:true});
+      report=input ? scorePage(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted,deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true,rubricVersion}) : scorePage({url:audit.url,status:200,contentType:'text/html'},empty(),{requireAiAssessment:true,rubricVersion});
     }
     if(!complete){report.status='incomplete';report.score=null;report.coverage.limitations.push('Prepared assessment did not finish ('+code+'); unresolved checks remain unmeasured.');}
     await record('scoring','completed',report.status==='complete'?'report_complete':'report_incomplete');
@@ -106,11 +107,11 @@ export async function runPreparedAudit({env,auditId,now=Date.now,allowance:given
       if (!activated(env)) throw Object.assign(new Error('Keyed assessment is disabled'), {code:'assessment_unavailable'});
       await record('content','running','facts_preparing');
       if (derived === undefined) derived = await derive(input,{keyed:true});
-      const assessment=await runKeyedPreparedAudit({env,auditId,input,derived,jobs,grant,allowance,now,fetch:fetchImpl});
+      const assessment=await runKeyedPreparedAudit({env,auditId,input,derived,jobs,grant,allowance,now,fetch:fetchImpl,rubricVersion});
       await record('content','completed','judgments_validated');
       await record('scoring','running','report_building');
       report=scorePage(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted,
-        deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true,graniteAssessment:assessment});
+        deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true,rubricVersion,graniteAssessment:assessment});
       await publish('assessment_completed',true);
       await jobs.release(grant,{state:'complete',code:'assessment_completed'});
       return {status:'completed',code:'assessment_completed',reportStatus:report.status};
@@ -130,7 +131,7 @@ export async function runPreparedAudit({env,auditId,now=Date.now,allowance:given
     if (derived === undefined) derived = await derive(input).catch(()=>null);
     await record('snapshot','completed','assessment_retained');await record('content','completed','judgments_validated');
     await record('scoring','running','report_building');
-    report=scorePage(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted,deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true,aiAssessment:result.assessment});
+    report=scorePage(input.snapshot,input.extracted,{initialExtracted:input.snapshot.browser.initialExtracted,deterministicExtracted:derived,programmaticStructure,requireAiAssessment:true,rubricVersion,aiAssessment:result.assessment});
     await publish('assessment_completed',true);
     await jobs.release(grant,{state:'complete',code:'assessment_completed'});
     return{status:'completed',code:'assessment_completed',reportStatus:report.status};

@@ -159,7 +159,9 @@ function namedProductDetails(productHtml, name, renderedHtml) {
   return (source.blocks ?? []).filter(block => ordinal(block) > start && ordinal(block) < end);
 }
 
-export async function prepareKeyedAudit(auditId, input, derived, { legacy = false } = {}) {
+export async function prepareKeyedAudit(auditId, input, derived, { legacy = false, rubricVersion = '3.0.0' } = {}) {
+  const v4 = rubricVersion === '4.0.0';
+  if (!v4 && rubricVersion !== '3.0.0') throw fail('unsupported_rubric_version');
   const { snapshot, extracted, source } = input;
   const bundle = await prepareAssessmentSources(snapshot, extracted);
   if (!bundle.coverage.preparedHtml || !bundle.coverage.complete || !derived) throw fail('invalid_prepared_input');
@@ -233,13 +235,14 @@ export async function prepareKeyedAudit(auditId, input, derived, { legacy = fals
         if (/\b(?:USD|CAD|GBP|EUR|AUD|NZD)\b/.test(text)) add('currency', quote);
       }
     }
-    const product = primaryProductData(derived.jsonLd, primaryName, snapshot.url);
+    const product = v4 ? null : primaryProductData(derived.jsonLd, primaryName, snapshot.url);
     const brand = product?.brand;
     if (typeof brand?.name === 'string') add('brand', '"brand":' + JSON.stringify(brand));
     if (typeof brand === 'string') add('brand', '"brand":' + JSON.stringify(brand));
 
   }
 
+  let completePdpEvidence = false;
   if (!legacy && primaryName) {
     // Use the primary product region and a uniquely named description section
     // from the complete source observation. Keep exact prepared quotations.
@@ -254,24 +257,47 @@ export async function prepareKeyedAudit(auditId, input, derived, { legacy = fals
         add('product_fact', item.text);
       }
     }
+    const obs = derived.productHtml.sourceObservation;
+    const captured = new Set(evidence.filter(item => item.kind === 'product_fact').map(item => item.quote));
+    // Absence needs a single, fully represented primary region, with a named
+    // details section and no deferred, hidden, linked, image-only or option UI.
+    completePdpEvidence = v4 && obs?.complete === true && obs.regions === 1 &&
+      !obs.deferredContent && !obs.opaqueScripts && !obs.hasVariantControls &&
+      !obs.productImages && !(obs.links?.length) && !ambiguousProductUi.test(snapshot.browser.renderedHtml) &&
+      !/\b(?:hidden|aria-hidden|inert)\b|display\s*:\s*none|visibility\s*:\s*hidden/i.test(snapshot.browser.renderedHtml) &&
+      scoped.some(item => /^(?:h[2-6]|summary)$/.test(item.tag) && /^(?:details|specifications|product details|description|overview)$/i.test(item.text.trim())) &&
+      (obs.blocks?.length > 0) && obs.blocks.every(item => captured.has(item.text)) &&
+      productFacts.every(item => captured.has(item.text));
   }
   const newPolicies = { ...policies,
     'C2.essential': ['product_fact'], 'C2.supporting': ['product_fact'],
     'C4.limitations': ['product_fact'], 'C5.consistency': ['product_fact'],
     'C5.claim-support': ['product_fact'] };
+  if (v4) {
+    delete newPolicies['C5.consistency']; delete newPolicies['C5.claim-support'];
+    newPolicies['C5.clarity'] = ['product_fact']; newPolicies['C5.useful-detail'] = ['product_fact'];
+  }
+  const v4Rules = {
+    'C2.essential': 'Review decision-critical specifications made relevant by this PDP. Judge explicit values and useful units or context. Cite a concrete issue; do not infer a gap from a category.',
+    'C2.supporting': 'Review supporting facts and care made relevant by this PDP. Cite the relevant claim and do not infer requirements.',
+    'C4.limitations': 'Review restrictions or precautions made relevant by this PDP. Cite the claim and do not infer a missing limitation.',
+    'C5.clarity': 'Judge whether product wording, labels and specifications are understandable in context. Cite a material ambiguity.',
+    'C5.useful-detail': 'Judge important buying questions raised by this PDP. Cite the wording that raises a concrete question; a missing answer requires verified section coverage.',
+  };
   const categoryEvidenceIds = evidence.filter(item => item.kind === 'heading').map(item => item.id);
   const factIds = evidence.filter(item => item.kind === 'product_fact').map(item => item.id);
   function makeFixture(factLimit) {
     const questions = Object.entries(legacy ? policies : newPolicies).map(([id, passKinds]) => ({
-      id, passRule: (!legacy && contentRules[id]) || questionRules[id] || rubricChecks.get(id).full, passKinds,
-      eligibleEvidenceIds: !legacy && contentRules[id]
-        ? [...categoryEvidenceIds, ...factIds.slice(0, factLimit)]
+      id, passRule: (v4 && v4Rules[id]) || (!legacy && contentRules[id]) || questionRules[id] || rubricChecks.get(id).full, passKinds,
+      ...(v4 && v4Rules[id] && completePdpEvidence && factLimit === factIds.length ? { verifiedAbsenceSourceIds: productSources.map(source => source.id) } : {}),
+      eligibleEvidenceIds: !legacy && (contentRules[id] || (v4 && v4Rules[id]))
+        ? [...(v4 && v4Rules[id] ? [] : categoryEvidenceIds), ...factIds.slice(0, factLimit)]
         : evidence.filter(item => passKinds.includes(item.kind) ||
           (id === 'C1.configuration' && item.kind === 'observed_option')).slice(0, 8).map(item => item.id),
     }));
     const selected = new Set(questions.flatMap(question => question.eligibleEvidenceIds));
-    return { ...(!legacy ? { requestVersion: 3 } : {}), capture: { auditId, sha256: source.preparedHash },
-      sources: productSources, evidence: legacy ? evidence : evidence.filter(item => selected.has(item.id)), questions,
+    return { ...(!legacy ? { requestVersion: v4 ? 4 : 3 } : {}), capture: { auditId, sha256: source.preparedHash },
+      sources: v4 && completePdpEvidence && factLimit === factIds.length ? productSources.map(source => ({ ...source, complete: true })) : productSources, evidence: legacy ? evidence : evidence.filter(item => selected.has(item.id)), questions,
       ...(categoryEvidenceIds.length ? { categoryEvidenceIds } : {}) };
   }
   let limit = factIds.length;
@@ -289,16 +315,41 @@ export async function prepareKeyedAudit(auditId, input, derived, { legacy = fals
   return { input, bundle, fixture, benchmark, inputDigest };
 }
 
-function recordAnswers(benchmark, output) {
+export function recordAnswers(benchmark, output) {
+  const v4 = benchmark.responseSchemaVersion === 4;
+  const failedIssues = new Set();
+  const failedQuestions = new Set();
+  const deductedEvidence = new Set();
+  const normalizedIssue = value => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
   const results = Array.isArray(output?.results) ? null : output?.results;
   const sentEvidence = new Set(benchmark.questions.flatMap(question => question.eligibleEvidenceIds));
-  const findings = benchmark.questions.map(({id, maxPoints}) => {
+  const findings = benchmark.questions.map(({id, maxPoints, eligibleEvidenceIds, verifiedAbsenceSourceIds}) => {
     const result = results && Object.hasOwn(results, id) ? results[id] : null;
-    const answer = ['pass', 'fail'].includes(result?.answer) ? result.answer : null;
+    let answer = ['pass', 'fail'].includes(result?.answer) ? result.answer : null;
     const reason = typeof result?.reason === 'string' ? [...result.reason].slice(0, 300).join('') : null;
     const citations = Array.isArray(result?.evidenceIds) ? result.evidenceIds : [];
-    const evidenceIds = [...new Set(citations.filter(id => sentEvidence.has(id)))].slice(0, 2);
+    const evidenceIds = [...new Set(citations.filter(ref => v4 ? eligibleEvidenceIds.includes(ref) : sentEvidence.has(ref)))].slice(0, 2);
     const evidence = evidenceIds.map(id => benchmark.evidenceById.get(id));
+    if (v4) {
+      const validCitations = citations.length > 0 && citations.length <= 2 && citations.every(e => eligibleEvidenceIds.includes(e));
+      const validReason = typeof result?.reason === 'string' && result.reason.trim().length > 0 && result.reason.length <= 300;
+      const validIssue = answer === 'pass' ? result?.issueKind === 'none' : answer === 'fail' && ['ambiguity', 'missing'].includes(result?.issueKind) && typeof result.issueKey === 'string' && result.issueKey.trim();
+      const verifiedAbsence = verifiedAbsenceSourceIds.length > 0;
+      const rightKind = answer !== 'fail' || (id !== 'C5.clarity' || result.issueKind === 'ambiguity') && (id !== 'C5.useful-detail' || result.issueKind === 'missing');
+      if (!validCitations || !validReason || !validIssue || !rightKind || (result?.issueKind === 'missing' && (!verifiedAbsence || typeof result.buyingQuestion !== 'string' || !result.buyingQuestion.trim())) || (answer === 'pass' && id.startsWith('C5.') && !verifiedAbsence)) answer = null;
+      if (answer === 'fail') {
+        const key = normalizedIssue(result.issueKey);
+        const question = typeof result.buyingQuestion === 'string' ? normalizedIssue(result.buyingQuestion) : '';
+        const questionKey = question ? [...evidenceIds].sort().join(',') + ':' + question : '';
+        // Reusing the same PDP excerpt cannot establish an independent deduction.
+        if (!key || failedIssues.has(key) || (questionKey && failedQuestions.has(questionKey)) || evidenceIds.some(ref => deductedEvidence.has(ref))) answer = null;
+        else {
+          failedIssues.add(key);
+          if (questionKey) failedQuestions.add(questionKey);
+          for (const ref of evidenceIds) deductedEvidence.add(ref);
+        }
+      }
+    }
     return {id, maxPoints, answer, reason, evidenceIds, evidence,
       validation: answer ? 'recorded' : result ? 'invalid_answer' : 'missing_answer',
       points: answer === 'pass' ? maxPoints : answer === 'fail' ? 0 : null};
@@ -351,25 +402,25 @@ async function retainedOutput(prepared, store) {
   } catch { return null; }
 }
 
-async function prepareForExistingAttempt(db, auditId, input, derived) {
+async function prepareForExistingAttempt(db, auditId, input, derived, rubricVersion) {
   const prefix = attemptPrefix(auditId);
   const saved = await db.prepare(`SELECT response_schema_version FROM model_attempts
     WHERE attempt_id>=?1 AND attempt_id<?2 AND prepared_hash=?3 ORDER BY created_at DESC LIMIT 1`)
     .bind(prefix + '-', prefix + '.', input.source.preparedHash).first();
-  return prepareKeyedAudit(auditId, input, derived, { legacy: saved?.response_schema_version === 2 });
+  return prepareKeyedAudit(auditId, input, derived, { legacy: saved?.response_schema_version === 2, rubricVersion });
 }
 
-export async function recoverKeyedAuditAssessment({ db, auditId, input, derived }) {
-  const prepared = await prepareForExistingAttempt(db, auditId, input, derived);
+export async function recoverKeyedAuditAssessment({ db, auditId, input, derived, rubricVersion }) {
+  const prepared = await prepareForExistingAttempt(db, auditId, input, derived, rubricVersion);
   const store = createGraniteResponseStore(db);
   const output = await retainedOutput(prepared, store);
   return output ? storedAssessment(prepared, store, output) : null;
 }
 
-export async function runKeyedPreparedAudit({ env, auditId, input, derived, jobs, grant, allowance, now, fetch }) {
+export async function runKeyedPreparedAudit({ env, auditId, input, derived, jobs, grant, allowance, now, fetch, rubricVersion }) {
   const db = env.AUDIT_DB;
   const existing = await jobs.checkpointRead(grant, checkpoint);
-  const prepared = existing ? await prepareForExistingAttempt(db, auditId, input, derived) : await prepareKeyedAudit(auditId, input, derived);
+  const prepared = existing ? await prepareForExistingAttempt(db, auditId, input, derived, rubricVersion) : await prepareKeyedAudit(auditId, input, derived, { rubricVersion });
   const fixture = prepared.fixture;
   const expected = prepared.inputDigest;
   const store = createGraniteResponseStore(db);

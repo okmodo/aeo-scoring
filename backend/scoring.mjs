@@ -3,7 +3,8 @@ import {isPreparedObservations} from './prepared-derived.mjs';
 import rubricV1 from '../config/rubric.v1.json' with { type: 'json' };
 import rubricV2 from '../config/rubric.v2.json' with { type: 'json' };
 import rubricV3 from '../config/rubric.v3.mjs';
-import { presentRubricV3 } from './rubric-presentation.mjs';
+import rubricV4 from '../config/rubric.v4.mjs';
+import { presentRubricV3, presentRubricV4 } from './rubric-presentation.mjs';
 import { assessBinaryPolicy, enforceBinaryContent } from './rubric-policy.mjs';
 import { assessSourceAccessibility } from './structure-accessibility.mjs';
 import { inspectProductJsonLdPresence, inspectRevisedProductSchema } from './structure-schema.mjs';
@@ -49,10 +50,15 @@ const SCHEMA_CONTEXTS = new Set(['https://schema.org', 'https://schema.org/', 'h
 // Explicit historical replay keeps earlier rubric assertions stable.
 export function scoreAuditV1(snapshot, extracted, options = {}) { return scoreAuditVersion(snapshot, extracted, options, rubricV1); }
 export function scoreAuditV2(snapshot, extracted, options = {}) { return scoreAuditVersion(snapshot, extracted, options, rubricV2); }
-export function scoreAudit(snapshot, extracted, options = {}) { return presentRubricV3(scoreAuditVersion(snapshot, extracted, options, rubricV3)); }
+export function scoreAudit(snapshot, extracted, options = {}) {
+  const version = options.rubricVersion ?? rubricV3.version;
+  if (version === rubricV4.version) return presentRubricV4(scoreAuditVersion(snapshot, extracted, options, rubricV4));
+  if (version !== rubricV3.version) throw new TypeError('Unsupported rubric version');
+  return presentRubricV3(scoreAuditVersion(snapshot, extracted, options, rubricV3));
+}
 function scoreAuditVersion(snapshot, extracted, { category = null, semantic = null, validatedFacts = null, categoryProfile = null, initialExtracted = null, aiAssessment = null, graniteAssessment = null, requireAiAssessment = false, deterministicExtracted = null, programmaticStructure = null } = {}, rubric) {
   const legacy = rubric.version === '1.0.0';
-  const current = rubric === rubricV3;
+  const current = rubric === rubricV3 || rubric === rubricV4;
   // Browser retrieval supplies two observations from one navigation. Source
   // checks retain their original input; content checks use the rendered input.
   const sourceExtracted = legacy ? extracted : (initialExtracted ??
@@ -327,7 +333,7 @@ function scoreAuditVersion(snapshot, extracted, { category = null, semantic = nu
       checks[id] = { ...finding, evidence: evidenceIds[0], evidenceIds: [...new Set(evidenceIds)] };
     }
     const preparedStructureIds = preparedStructureInput ? [...productIds.filter(id => localProduct?.[id]), ...supportIds.filter(id => localSupport?.[id]), ...policyIds.filter(id => localPolicies?.[id])] : [];
-    const preparedStructure = Object.fromEntries(preparedStructureIds.map(id => [id, checks[id]]));
+    const preparedStructure = Object.fromEntries(preparedStructureIds.filter(id => Object.hasOwn(checks, id)).map(id => [id, checks[id]]));
     if (!legacy && requireAiAssessment && !aiValidated) {
       const technicalFailures = new Set(['S1.delivery','S1.readability','S1.configuration','S1.supporting-access','S2.entity','S2.offer','S2.identifiers','S2.variants','S3.price','S3.availability','S4.title','S7.links','S8.guidance']);
       for (const id of Object.keys(checks)) {
@@ -364,12 +370,18 @@ function scoreAuditVersion(snapshot, extracted, { category = null, semantic = nu
       for (const finding of graniteAssessment.findings) {
         const {id, answer, reason} = finding;
         if (!Object.hasOwn(checks,id)) continue;
-        if (!answer) {
-          if (checks[id].status !== 'measured') checks[id] = {status:'not_measured',reason:reason || 'Granite returned no answer for this check.'};
-          continue;
-        }
         const evidenceIds = [...new Set(finding.evidence.map(ref =>
           addEvidence(ref.url,ref.location,ref.quote,ref.method || 'rendered')))];
+        if (!answer) {
+          if (checks[id].status !== 'measured') {
+            const suggestion = rubric === rubricV4 && id === 'C5.useful-detail' && evidenceIds.length ? reason : null;
+            checks[id] = {status:'not_measured', reason:suggestion
+              ? 'The audit could not verify whether the product page answers this buying question.'
+              : reason || 'Granite returned no answer for this check.',
+              ...(rubric === rubricV4 ? {evidenceIds, suggestion} : {})};
+          }
+          continue;
+        }
         checks[id] = {status:'measured',fraction:answer === 'pass' ? 1 : 0,modelJudgment:true,
           reason,evidence:evidenceIds[0],evidenceIds};
       }
@@ -391,15 +403,26 @@ function scoreAuditVersion(snapshot, extracted, { category = null, semantic = nu
       S7: ['Improve the site llms.txt guide', 'Web developer'],
       S8: ['Improve the site agent guide', 'Web developer'],
       C1: ['Clarify product identity and explanation', 'Content editor'],
-      C2: ['Complete category-specific product attributes', 'Product specialist'],
+      C2: [rubric === rubricV4 ? 'Clarify product specifications and supporting details' : 'Complete category-specific product attributes', 'Product specialist'],
       C3: ['Clarify purchase and policy information', 'Commerce team'],
       C4: ['Answer product selection questions', 'Product specialist'],
-      C5: ['Resolve contradictions and support material claims', 'Product specialist'],
+      C5: [rubric === rubricV4 ? 'Clarify product information and useful details' : 'Resolve contradictions and support material claims', 'Product specialist'],
     };
     for (const criterion of rubric.criteria) {
       const deducted = criterion.subchecks.filter(s => checks[s.id].status === 'measured' && checks[s.id].fraction < 1);
       const unknown = criterion.subchecks.some(s => checks[s.id].status === 'not_measured');
       if (!deducted.length && !unknown) continue;
+      if (rubric === rubricV4) {
+        for (const subcheck of criterion.subchecks.filter(s => checks[s.id].status === 'not_measured' || deducted.includes(s))) {
+          const check = checks[subcheck.id];
+          fixes.push({ id: 'improve-' + subcheck.id.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            title: actions[criterion.id][0], owner: actions[criterion.id][1], checkIds:[subcheck.id],
+            evidenceIds:check.evidenceIds || (check.evidence ? [check.evidence] : []),
+            recoverablePoints:check.status === 'not_measured' ? null : subcheck.maxPoints * (1-check.fraction),
+            condition:check.suggestion || check.reason || (check.status === 'not_measured' ? 'Complete the evidence inspection to decide this check.' : 'Update the product information and audit again.') });
+        }
+        continue;
+      }
       const denominator = criterion.subchecks.filter(s => checks[s.id].status !== 'not_applicable').reduce((sum,s) => sum+s.maxPoints,0);
       const recoverablePoints = unknown ? null : deducted.reduce((sum,s) => sum+s.maxPoints*(1-checks[s.id].fraction),0)*criterion.maxPoints/denominator;
       const affected = criterion.subchecks.filter(s => checks[s.id].status === 'not_measured' || deducted.includes(s));

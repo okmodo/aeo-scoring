@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import worker from './public-worker.mjs';
 import { INCLUDED_CEILINGS, METRICS } from './allowance-policy.mjs';
+import { newAuditRubricVersion, preparedAssessmentPolicy } from './prepared-assessment-policy.mjs';
 
 const origin = 'https://aeo-scoring-preview-20261105-kk7.pages.dev';
 const url = 'https://api.example.com/api/v1/audits';
@@ -12,6 +13,16 @@ const password = 'test-preview-password';
 const accessUrl = 'https://api.example.com/api/v1/preview-access';
 const authorized = { Authorization: 'Bearer ' + password };
 const configured = { AUDIT_PREVIEW_PASSWORD: password };
+
+test('new audits use v4 only on the keyed Granite queue, with distinct assessment policy', () => {
+  const keyed = {AUDIT_QUEUE_MODE:'enabled', AUDIT_AI_PROVIDER:'granite', AUDIT_GRANITE_KEYED:'enabled'};
+  assert.equal(newAuditRubricVersion(keyed), '4.0.0');
+  for (const env of [{...keyed, AUDIT_QUEUE_MODE:'disabled'}, {...keyed, AUDIT_AI_PROVIDER:'terra'}, {...keyed, AUDIT_GRANITE_KEYED:'disabled'}]) {
+    assert.equal(newAuditRubricVersion(env), '3.0.0');
+  }
+  assert.equal(preparedAssessmentPolicy('granite', true), 'prepared-assessment-granite-keyed-v1');
+  assert.equal(preparedAssessmentPolicy('granite', true, '4.0.0'), 'prepared-assessment-granite-keyed-v1-rubric-v4');
+});
 
 test('explicit public mode admits requests without the preview password', async () => {
   const env = { AUDIT_PUBLIC_ACCESS: 'enabled' };

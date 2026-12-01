@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "pdp-rubric-v4-review",
+  "task": "Replay the reviewed PDP-only rubric and report change on an isolated review branch with evaluation artifacts in scope. The earlier local implementation was planned in 6939fd0 and committed in e9e5ace.",
+  "scope": [
+    "backend/**",
+    "config/**",
+    "contracts/**",
+    "src/**",
+    "test/**",
+    "evals/fixtures/**",
+    "scripts/**",
+    "package.json",
+    "AEO Scoring Vault/**",
+    "evals/changes/pdp-rubric-v4-review/**"
+  ],
+  "nonGoals": [
+    "Production changes or deployment",
+    "Changes to the password gate, usage safeguards, and progress reporting",
+    "External model calls or paid services during review",
+    "Reinterpreting historical scores"
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "description": "The next rubric preserves 40 structural and 60 content points. Recognized product data quality earns up to three points and audited product association and visible agreement earn up to three and two. A separate variant requirement is absent.",
+      "verification": "automated",
+      "evidence": "Frozen structure fixtures, backend scoring tests, and versioned catalog totals."
+    },
+    {
+      "id": "O2",
+      "description": "The two PDP-only clarity and useful-detail checks keep five points each. Verified findings require primary PDP evidence, absence needs coverage, and the same issue cannot deduct twice.",
+      "verification": "automated",
+      "evidence": "Frozen mock-scored evidence cases for pass, ambiguity, confirmed absence, duplicate issues, and incomplete evidence."
+    },
+    {
+      "id": "O3",
+      "description": "The shared contract and customer report show checked results, points and actionable evidence while continuing to read older reports and keeping queued jobs on their rubric version.",
+      "verification": "automated",
+      "evidence": "Contract, queue publication, and report tests."
+    },
+    {
+      "id": "O4",
+      "description": "The feature is reviewable from a local instance using a synthetic audit with no production or live AI traffic.",
+      "verification": "human",
+      "evidence": "Local endpoint and observed fixture submission or browser check."
+    }
+  ],
+  "process": [
+    {
+      "id": "P1",
+      "description": "Use Terra agents for implementation and independent review. Preserve access, allowance, and production boundaries.",
+      "verification": "human",
+      "evidence": "Review findings, command trace, and documented limitations."
+    }
+  ],
+  "styleEfficiency": [
+    {
+      "id": "E1",
+      "description": "Reuse scoring and report paths and preserve older versions with narrowly scoped version handling.",
+      "verification": "human",
+      "evidence": "Independent diff review and regression checks."
+    }
+  ],
+  "commands": [
+    "npm run check",
+    "npm test",
+    "npm run test:exit",
+    "npm run lint",
+    "npm run typecheck",
+    "npm run build",
+    "npm run test:report-contract",
+    "npm run test:backend",
+    "npm run test:queue-progress"
+  ],
+  "exitTest": {
+    "required": false,
+    "reason": "This feature updates audit scoring and report rendering. It does not change agent memory, workflow, state export, or handoff mechanisms."
+  }
+}

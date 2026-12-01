@@ -1,0 +1,9 @@
+[
+  {"name":"cited ambiguity","id":"C5.clarity","answer":"fail","issueKind":"ambiguity","evidenceIds":["fact"],"expected":"fail"},
+  {"name":"heading is ineligible","id":"C5.clarity","answer":"fail","issueKind":"ambiguity","evidenceIds":["heading"],"expected":null},
+  {"name":"foreign citation is removed","id":"C5.clarity","answer":"fail","issueKind":"ambiguity","evidenceIds":["foreign"],"expected":null},
+  {"name":"clarity cannot deduct for absence","id":"C5.clarity","answer":"fail","issueKind":"missing","evidenceIds":["fact"],"expected":null},
+  {"name":"useful detail cannot deduct for ambiguity","id":"C5.useful-detail","answer":"fail","issueKind":"ambiguity","evidenceIds":["fact"],"expected":null},
+  {"name":"verified missing detail","id":"C5.useful-detail","answer":"fail","issueKind":"missing","evidenceIds":["fact"],"expected":"fail"},
+  {"name":"incomplete evidence","id":"C5.useful-detail","answer":"insufficient","issueKind":"none","evidenceIds":["fact"],"expected":null}
+]
