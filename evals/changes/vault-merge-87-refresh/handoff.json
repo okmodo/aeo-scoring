@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "Refresh the Obsidian GitHub snapshot and repository handoff after PR #87.",
+  "decisions": [
+    "Use 9cf56bdbef4ef71a2a6872d692016a6e6dfba814 as the verified default branch head at capture. Treat GitHub source and active service sources as separate records.",
+    "The exact production run 46567435447 completed successfully. Its release receipt selected worker false and pages false. A successful GitHub environment record can accompany a skipped service deployment.",
+    "Refresh the affected PR, branch, workflow/check and deployment records. Other coverage rows retain the original import and its access limitations."
+  ],
+  "constraints": [
+    "Read-only GitHub source collection. Keep logs, credentials, provider state, and private transcripts outside version control.",
+    "Keep runtime, workflow, deployment manifest, and existing historical evidence intact. A new PR needs its own offline checks and independent review."
+  ],
+  "completed": [
+    "Verified the default branch, PR #87, two hosted PR evaluations, and exact production workflow receipt.",
+    "Updated the vault indexes, PR record, atomic release receipt, and repository handoff.",
+    "Interrupted after committing the snapshot. Exported the corrected plan and snapshot in a bundle for a fresh agent to recover and finish the handoff."
+  ],
+  "remaining": [
+    "Review hosted evaluation and merge this follow-up only under separate authorization.",
+    "Refresh live GitHub records again if later work needs a newer snapshot."
+  ],
+  "state": "Feature branch codex/aeo-vault-merge-snapshot is based on 9cf56bdbef4ef71a2a6872d692016a6e6dfba814. Recovery checkpoint 59334325cf3a4b4b4f0b5d60ea7b10161cc1dee2 contains the plan and verified snapshot. Local evaluation uses Node 24.22.3 and traces only the configured npm commands. GitHub collection and independent review are recorded separately.",
+  "resumeCommands": [
+    "git log --oneline origin/main..HEAD",
+    "npm run evaluate -- --change vault-merge-87-refresh --base origin/main",
+    "npm run ci:gate -- origin/main"
+  ]
+}

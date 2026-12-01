@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "changeId": "vault-merge-87-refresh",
+  "sourceCommit": "ecba5c200479ae0d379b07af515f5280b1051fff",
+  "sourceDigest": "220f5fbd73f3f0982bdb6e32fc1d3676b8e0c8962cbec54d87907f010a03be84",
+  "kind": "fresh-agent",
+  "priorConversationProvided": false,
+  "status": "passed",
+  "agentId": "/root/refresh_handoff_exit",
+  "exportSha256": "f7a5a905b4e29929f04e58c2f27f8ff389bff66670f562521313548dfba99155",
+  "bundleSha256": "a6da27471a3976ec149cdf1d85503122e8cec6e4732507b311a5ba682c334dfe",
+  "interruptedSourceCommit": "59334325cf3a4b4b4f0b5d60ea7b10161cc1dee2",
+  "recoveredDiffSha256": "7cb9e9798304fcaa8b37e7c480c8f3ad00812155d6605a991a493fa88a33c79d",
+  "interruptionPoint": "The plan and verified GitHub snapshot are committed. The operational handoff still needs updating.",
+  "observedContinuation": "The fresh agent verified the bundle and cloned it into a new directory. The recovered base, plan-only commit and snapshot checkpoint agreed with the export. Only the two requested handoff notes changed. The agent recovered the exact main commit and distinguished the successful GitHub environment and release run from the two skipped Cloudflare publications, while preserving historical deployment IDs. The author adopted both files. Independent review verified the bundle and observed continuation.",
+  "commands": [
+    "git clone -b codex/aeo-vault-merge-snapshot repository.bundle /private/tmp/aeo-vault-refresh-fresh",
+    "git diff --check",
+    "node --test test/vault.test.mjs",
+    "npm run check",
+    "npm test",
+    "npm run test:exit"
+  ],
+  "limitations": "The clean recovery used Node 25.9.0. Repository check, four targeted vault tests, 47 evaluation tests, and three exit smoke tests passed. The submitted source-bound evaluation used Node 24.22.3. The agent used only local exported evidence, without querying GitHub or reading back Cloudflare state."
+}

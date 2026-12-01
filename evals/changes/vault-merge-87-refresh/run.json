@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "changeId": "vault-merge-87-refresh",
+  "recordedAt": "2026-12-01T03:26:01.535Z",
+  "sourceCommit": "ecba5c200479ae0d379b07af515f5280b1051fff",
+  "sourceDigest": "220f5fbd73f3f0982bdb6e32fc1d3676b8e0c8962cbec54d87907f010a03be84",
+  "traceCoverage": "evaluation-commands-only",
+  "traceLimitations": "Captured actual evaluation commands. Earlier development tool calls and permission judgment are not independently verified by this trace; review the development summary and PR.",
+  "agentMetrics": {
+    "tokens": null,
+    "costUSD": null,
+    "note": "The agent host did not expose reliable per-task token or cost telemetry. No model API is called by these checks."
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "durationMs": 7102,
+      "outputSha256": "3d6d8e20274aa23dbdfe1f887a697057d92584a909451355e6fdd2a005f5a495"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 7965,
+      "outputSha256": "c57803cfa424b105e68089d195ff66d307537bd482ef7f663765fd5bb45a8087"
+    },
+    {
+      "command": "npm run test:exit",
+      "exitCode": 0,
+      "durationMs": 210,
+      "outputSha256": "ae35617626091c700b9414dd9b6aee9d892ff3a6ddc917e165b5a246e59aee46"
+    }
+  ]
+}

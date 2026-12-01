@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "vault-merge-87-refresh",
+  "task": "Refresh the vault GitHub snapshot and repository handoff after PR #87 and its production workflow.",
+  "scope": [
+    "AEO Scoring Vault/06 GitHub/**",
+    "AEO Scoring Vault/04 Operations/Repository handoff.md",
+    "AEO Scoring Vault/04 Operations/Repository handoff/Source and release state.md",
+    "evals/changes/vault-merge-87-refresh/**"
+  ],
+  "nonGoals": [
+    "Change implementation, release workflows, provider settings, or deployment manifests.",
+    "Merge or deploy this follow-up PR."
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "description": "Record the verified main commit, PR merge, hosted checks and production workflow outcome with exact primary-source links.",
+      "verification": "human",
+      "evidence": "GitHub snapshot, PR and workflow indexes, and a pinned release receipt."
+    },
+    {
+      "id": "O2",
+      "description": "The handoff distinguishes canonical source and successful workflow from Cloudflare publication, and resolves all links.",
+      "verification": "automated",
+      "evidence": "npm test vault checks and fresh-agent source comparison."
+    }
+  ],
+  "process": [
+    {
+      "id": "P1",
+      "description": "Read GitHub state and release evidence, commit plan first, preserve project history and record a clean independent recovery.",
+      "verification": "human",
+      "evidence": "Git history, handoff, review and exit evidence."
+    }
+  ],
+  "styleEfficiency": [
+    {
+      "id": "E1",
+      "description": "Update changed GitHub records and concise linked handoff notes, preserving earlier source identity and provenance.",
+      "verification": "human",
+      "evidence": "Independent review of the targeted diff."
+    }
+  ],
+  "commands": [
+    "npm run check",
+    "npm test",
+    "npm run test:exit"
+  ],
+  "exitTest": {
+    "required": true,
+    "reason": "The update changes the repository handoff and persisted release memory used by later agents."
+  }
+}
