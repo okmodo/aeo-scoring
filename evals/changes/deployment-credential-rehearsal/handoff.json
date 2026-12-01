@@ -1,0 +1,10 @@
+{
+  "version":1,
+  "task":"Test both actual deployment credentials independently with production traffic unchanged.",
+  "state":"The manual main-only workflow builds the same artifacts and tests inactive Worker upload and Pages preview publication.",
+  "decisions":["Call the two shared adapters independently and record both results even if one token fails.","Use the existing production secret scope and avoid production activation."],
+  "constraints":["Keep the production workflow and limits unchanged. Skip the push-triggered deployment only on this introducing merge commit; require the PR evaluation before merge."],
+  "completed":["Added offline success and failure cases with canonical deployment verification."],
+  "remaining":["Authorize the workflow merge, dispatch the rehearsal on main and verify each result with the actual GitHub secrets."],
+  "resumeCommands":["npm run test:production-release"]
+}

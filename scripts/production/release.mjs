@@ -5,7 +5,7 @@ import { deploymentNeeded } from './selection.mjs';
 import { readWorker, deployWorker } from './worker.mjs';
 import { readPages, deployPages } from './pages.mjs';
 
-function cloudflareRequest(accountId, token) {
+export function cloudflareRequest(accountId, token) {
   if (!/^[0-9a-f]{32}$/.test(accountId ?? '') || !token) throw new Error('Cloudflare release credentials are missing');
   return async (path, { method = 'GET', body, query = {} } = {}) => {
     const url = new URL('https://api.cloudflare.com/client/v4/accounts/' + accountId + '/' + path.replace(/^\//, ''));

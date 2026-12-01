@@ -74,20 +74,34 @@ async function bundle(directory) {
   modules.sort((a, b) => a.name.localeCompare(b.name));
   return modules;
 }
-export async function deployWorker({ request, previous, sha, bundleDirectory, assertCurrent }) {
-  if (!/^[0-9a-f]{40}$/.test(sha) || !previous || !uuid(previous.versionId) || typeof assertCurrent !== 'function') throw Error('Invalid Worker release inputs');
+async function stageWorker({ request, previous, sha, bundleDirectory, message }) {
+  if (!/^[0-9a-f]{40}$/.test(sha) || !previous || !uuid(previous.versionId)) throw Error('Invalid Worker release inputs');
   const modules = await bundle(bundleDirectory);
   const before = await readWorker(request);
   if (stable(before) !== stable(previous)) throw Error('Worker state changed before upload');
   // The beta API rejects requests that contain both env and bindings.
   const { env: _env, ...uploadState } = before.state;
-  const body = { ...uploadState, main_module: 'index.js', modules, bindings: before.state.bindings.map(({ name }) => ({ name, type: 'inherit', version_id: before.versionId })), annotations: { 'workers/tag': sha, 'workers/message': `Release ${sha}` } };
+  const body = { ...uploadState, main_module: 'index.js', modules, bindings: before.state.bindings.map(({ name }) => ({ name, type: 'inherit', version_id: before.versionId })), annotations: { 'workers/tag': sha, 'workers/message': message } };
   const uploaded = await request(versions, { method: 'POST', query: { deploy: false }, body });
   if (!uuid(uploaded?.id) || uploaded.id === before.versionId) throw Error('Invalid uploaded Worker version');
   const candidate = await request(`${versions}/${uploaded.id}`);
   if (candidate.id !== uploaded.id || candidate.annotations?.['workers/tag'] !== sha || stable(safeVersion(candidate)) !== stable(before.state)) throw Error('Uploaded Worker version differs from active configuration');
   const current = await readWorker(request);
   if (stable(current) !== stable(before)) throw Error('Worker state changed before activation');
+  return { before, uploaded, modules };
+}
+
+export async function rehearseWorker({ request, sha, bundleDirectory }) {
+  const previous = await readWorker(request);
+  const { before, uploaded } = await stageWorker({
+    request, previous, sha, bundleDirectory, message: 'Inactive credential rehearsal ' + sha
+  });
+  return { uploadedVersion: uploaded.id, activeVersion: before.versionId, cpuMs: before.state.limits.cpu_ms };
+}
+
+export async function deployWorker({ request, previous, sha, bundleDirectory, assertCurrent }) {
+  if (typeof assertCurrent !== 'function') throw Error('Invalid Worker release inputs');
+  const { before, uploaded, modules } = await stageWorker({ request, previous, sha, bundleDirectory, message: 'Release ' + sha });
   await assertCurrent();
   const deployment = await request(`${script}/deployments`, { method: 'POST', body: { strategy: 'percentage', versions: [{ version_id: uploaded.id, percentage: 100 }] } });
   if (!uuid(deployment?.id)) throw Error('Invalid Worker deployment response');

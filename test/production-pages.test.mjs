@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deployPages, readPages } from '../scripts/production/pages.mjs';
+import { deployPages, readPages, rehearsePages } from '../scripts/production/pages.mjs';
 
 const project = 'aeo-scoring-preview-20261105-kk7';
 const domain = `${project}.pages.dev`;
@@ -73,4 +73,21 @@ test('rejects malformed manifests and unexpected activation', async () => {
   assert.ok(!api.calls.some(call => call.method === 'POST'));
   const api2 = mock({ states: [projectState(), projectState(), projectState(otherId, sha)] });
   await assert.rejects(deployPages({ request: api2.request, previous, sha, directory: 'dist', assertCurrent: async () => {}, upload: async () => manifest }), /Unexpected Pages/);
+});
+
+test('credential rehearsal publishes only a preview and verifies the original canonical deployment', async () => {
+  const api = mock();
+  const branch = 'credential-check-123-1';
+  const request = async (path, options) => path.endsWith('/deployments/' + newId)
+    ? {id:newId,environment:'preview',latest_stage:{status:'success'},deployment_trigger:{metadata:{branch,commit_hash:sha}}}
+    : api.request(path,options);
+  const options = {request,sha,directory:'dist',branch,upload:async()=>manifest};
+  await assert.rejects(rehearsePages({...options,branch:'main'}),/Invalid Pages rehearsal inputs/);
+  assert.equal(api.calls.length,0);
+  assert.deepEqual(await rehearsePages(options),{previewDeployment:newId,canonicalDeployment:oldId});
+  const writes = api.calls.filter(call=>call.method==='POST');
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].body.get('branch'),branch);
+  assert.equal(writes[0].body.get('commit_hash'),sha);
+  assert.deepEqual(await readPages(request),previous);
 });

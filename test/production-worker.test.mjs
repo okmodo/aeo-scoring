@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readWorker, deployWorker } from '../scripts/production/worker.mjs';
+import { readWorker, deployWorker, rehearseWorker } from '../scripts/production/worker.mjs';
 
 const old = '11111111-1111-4111-8111-111111111111', next = '22222222-2222-4222-8222-222222222222';
 const oldDeployment = '33333333-3333-4333-8333-333333333333', newDeployment = '44444444-4444-4444-8444-444444444444';
@@ -93,4 +93,15 @@ test('detects an activation readback mismatch', async t => {
     return result;
   };
   await assert.rejects(deployWorker({ request, previous, sha, bundleDirectory: dir, assertCurrent: async () => {} }), /100%/);
+});
+
+test('credential rehearsal uploads an inactive version and keeps live settings', async t => {
+  const bundleDirectory = await fixture(t), {request,calls} = api();
+  const result = await rehearseWorker({request,sha,bundleDirectory});
+  assert.deepEqual(result,{uploadedVersion:next,activeVersion:old,cpuMs:1000});
+  const writes = calls.filter(call=>call.method==='POST');
+  assert.equal(writes.length,1);
+  assert.match(writes[0].path,/\/versions$/);
+  assert.equal(writes[0].query.deploy,false);
+  assert.equal((await readWorker(request)).versionId,old);
 });

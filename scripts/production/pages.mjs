@@ -57,10 +57,7 @@ function sameSnapshot(a, b) {
   return a && a.project === b.project && a.domain === b.domain && a.sourceCommit === b.sourceCommit && a.deploymentId === b.deploymentId;
 }
 
-export async function deployPages({ request, previous, sha, directory, assertCurrent, upload = uploadAssets }) {
-  if (!validCommit(sha) || !directory || typeof assertCurrent !== 'function') throw new Error('Invalid Pages release inputs');
-  if (!sameSnapshot(previous, await readPages(request))) throw new Error('Pages production state drifted');
-  await assertCurrent();
+async function makeDeploymentBody({ request, directory, sha, branch, upload }) {
   const credential = await request(`${base}/upload-token`);
   const token = credential?.jwt;
   if (typeof token !== 'string' || !token || /\s/.test(token)) throw new Error('Invalid Pages upload token');
@@ -68,12 +65,44 @@ export async function deployPages({ request, previous, sha, directory, assertCur
   if (!manifest || Array.isArray(manifest) || typeof manifest !== 'object' || typeof manifest['/index.html'] !== 'string' || Object.keys(manifest).length > 20000 || Object.values(manifest).some(value => typeof value !== 'string' || !/^[a-f0-9]{32}$/.test(value))) {
     throw new Error('Invalid Pages asset manifest');
   }
-  if (!sameSnapshot(previous, await readPages(request))) throw new Error('Pages production state drifted');
   const body = new FormData();
   body.append('manifest', JSON.stringify(manifest));
-  body.append('branch', 'main');
+  body.append('branch', branch);
   body.append('commit_hash', sha);
   body.append('commit_dirty', 'false');
+  return body;
+}
+
+export async function rehearsePages({ request, sha, directory, branch, upload = uploadAssets }) {
+  if (!validCommit(sha) || !directory || !/^credential-check-[0-9]+-[0-9]+$/.test(branch ?? '')) {
+    throw new Error('Invalid Pages rehearsal inputs');
+  }
+  const previous = await readPages(request);
+  const body = await makeDeploymentBody({ request, directory, sha, branch, upload });
+  if (!sameSnapshot(previous, await readPages(request))) throw new Error('Pages production state drifted');
+  const deployment = await request(base + '/deployments', { method: 'POST', body });
+  if (!validId(deployment?.id) || deployment.id === previous.deploymentId) throw new Error('Invalid Pages rehearsal deployment ID');
+  const deadline = Date.now() + 60_000;
+  do {
+    const candidate = await request(base + '/deployments/' + deployment.id);
+    const metadata = candidate.deployment_trigger?.metadata;
+    if (candidate.id !== deployment.id || candidate.environment !== 'preview' ||
+        metadata?.branch !== branch || metadata?.commit_hash !== sha) throw new Error('Unexpected Pages rehearsal deployment');
+    if (!sameSnapshot(previous, await readPages(request))) throw new Error('Pages production changed during rehearsal');
+    const status = candidate.latest_stage?.status;
+    if (status === 'success') return { previewDeployment: deployment.id, canonicalDeployment: previous.deploymentId };
+    if (!['idle', 'active', 'queued'].includes(status)) throw new Error('Pages preview deployment failed');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  } while (Date.now() < deadline);
+  throw new Error('Pages preview deployment did not finish within the polling limit');
+}
+
+export async function deployPages({ request, previous, sha, directory, assertCurrent, upload = uploadAssets }) {
+  if (!validCommit(sha) || !directory || typeof assertCurrent !== 'function') throw new Error('Invalid Pages release inputs');
+  if (!sameSnapshot(previous, await readPages(request))) throw new Error('Pages production state drifted');
+  await assertCurrent();
+  const body = await makeDeploymentBody({ request, directory, sha, branch: 'main', upload });
+  if (!sameSnapshot(previous, await readPages(request))) throw new Error('Pages production state drifted');
   await assertCurrent();
   const deployment = await request(`${base}/deployments`, { method: 'POST', body });
   if (!validId(deployment?.id)) throw new Error('Pages deployment creation returned invalid ID');
