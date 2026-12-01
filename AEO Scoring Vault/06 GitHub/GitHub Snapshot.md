@@ -10,8 +10,9 @@ sources:
 
 # GitHub snapshot
 
-GitHub repository capture began 2026-11-30 18:47 PST from [okmodo/aeo-scoring](https://github.com/okmodo/aeo-scoring). Default branch: [`28bda62ba578`](https://github.com/okmodo/aeo-scoring/commit/28bda62ba57871ad982cfb55c8190d6bf52a2666). PR and CI status can change.
+GitHub repository capture began 2026-11-30 18:47 PST. A focused refresh verified the branch, PR, Actions, and deployment records at 2026-11-30 19:22 PST. Default branch `main` was [`9cf56bdbef4e`](https://github.com/okmodo/aeo-scoring/commit/9cf56bdbef4ef71a2a6872d692016a6e6dfba814). Other coverage rows retain their original capture.
 
+- [[06 GitHub/PR 87 Production Release|PR #87 production release]]
 - [[06 GitHub/Repository Settings|Repository Settings]]
 - [[06 GitHub/Pull Request Index|Pull Request Index]]
 - [[06 GitHub/Labels and Milestones|Labels and Milestones]]
@@ -24,14 +25,14 @@ GitHub repository capture began 2026-11-30 18:47 PST from [okmodo/aeo-scoring](h
 | Surface | Observed | Coverage |
 | --- | --- | --- |
 | Repository metadata and topics | 19 settings fields and 4 topics | Complete for queried fields |
-| Open and closed PRs | 86 total, 78 merged | Paginated REST |
+| Open and closed PRs | 87 total, 79 merged | Paginated REST |
 | Standalone issues | 0 | Paginated REST, filtering out PRs |
 | Conversation and inline review comments | 1 conversation, 0 inline | Paginated repository-wide REST; bodies remain at source |
 | Review submissions | 2 | Paginated for every imported PR |
 | Labels and milestones | 10 labels, 0 milestones | Paginated REST |
-| Branches, tags and releases | 91 branches, 0 tags, 0 releases | Paginated REST; pinned first-parent main history also indexed |
-| Workflows, runs and jobs | 3 workflows, 189 runs, 203 jobs | Paginated REST, including available job attempts |
-| Deployments and statuses | 8 deployments, 40 statuses | Paginated REST for available records |
+| Branches, tags and releases | 92 branches, 0 tags, 0 releases | Paginated REST; pinned first-parent main history also indexed |
+| Workflows, runs and jobs | 3 workflows, 192 runs, 211 jobs | Paginated REST, including available job attempts |
+| Deployments and statuses | 11 deployments, 55 statuses | Paginated REST for available records |
 | Rules, main protection and environments | 0 rulesets and 1 environment | Read legacy protection and environment branch policy |
 | Project boards | Unavailable | GitHub requires read:project; board names, items and fields are unverified |
 | Discussions | Disabled | Repository setting returned has_discussions=false |

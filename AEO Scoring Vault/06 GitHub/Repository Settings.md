@@ -17,10 +17,10 @@ sources:
 | Homepage | https://aeo-scoring-preview-20261105-kk7.pages.dev/ |
 | Visibility | public |
 | Default branch | main |
-| Pinned default branch | [`28bda62ba578`](https://github.com/okmodo/aeo-scoring/commit/28bda62ba57871ad982cfb55c8190d6bf52a2666) |
+| Pinned default branch | [`9cf56bdbef4e`](https://github.com/okmodo/aeo-scoring/commit/9cf56bdbef4ef71a2a6872d692016a6e6dfba814) |
 | Created | 2026-11-04T23:31:01Z |
 | Updated | 2026-11-30T22:05:09Z |
-| Last push | 2026-12-01T02:40:22Z |
+| Last push | 2026-12-01T03:17:30Z |
 | Topics | aeo, cloudflare-workers, technical-seo, product-audits |
 | License detected by GitHub | — |
 | Merge methods enabled | merge commits, rebase, squash |
@@ -39,6 +39,6 @@ Project policy also requires independent technical review. GitHub configuration 
 
 | GitHub account | Contributions |
 | --- | --- |
-| [okmodo](https://github.com/okmodo) | 252 |
+| [okmodo](https://github.com/okmodo) | 258 |
 
 [[06 GitHub/GitHub Snapshot|GitHub snapshot]] · [[Start Here]]

@@ -19,6 +19,7 @@ sources:
 
 | PR | Title | Status | Updated |
 | --- | --- | --- | --- |
+| [#87](Pull%20Requests/PR%2087.md) | Make the AEO Obsidian vault the project knowledge base | merged | 2026-12-01T03:17:30Z |
 | [#86](Pull%20Requests/PR%2086.md) | Rehearse both deployment credentials without moving live traffic | merged | 2026-12-01T02:40:22Z |
 | [#85](Pull%20Requests/PR%2085.md) | Verify release eligibility from the exact PR evaluation job | merged | 2026-11-30T22:49:52Z |
 | [#84](Pull%20Requests/PR%2084.md) | Deploy verified main merges automatically to production | merged | 2026-11-30T22:36:41Z |

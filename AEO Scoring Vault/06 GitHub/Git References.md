@@ -15,6 +15,7 @@ sources:
 | Branch | Head | Protected |
 | --- | --- | --- |
 | [`codex/aeo-customer-ui`](https://github.com/okmodo/aeo-scoring/tree/codex%2Faeo-customer-ui) | [`38c06df5b08a`](https://github.com/okmodo/aeo-scoring/commit/38c06df5b08a136b2c2d179ba8ad056c534cbb09) | no |
+| [`codex/aeo-vault-context`](https://github.com/okmodo/aeo-scoring/tree/codex%2Faeo-vault-context) | [`b73c8db7284f`](https://github.com/okmodo/aeo-scoring/commit/b73c8db7284f09625b8f30a6edc775eb5511d086) | no |
 | [`codex/ai-candidate-reference-fix`](https://github.com/okmodo/aeo-scoring/tree/codex%2Fai-candidate-reference-fix) | [`c48b29b544bd`](https://github.com/okmodo/aeo-scoring/commit/c48b29b544bda436a784d47688d75ff00cf9e296) | no |
 | [`codex/ai-real-validation`](https://github.com/okmodo/aeo-scoring/tree/codex%2Fai-real-validation) | [`ef92654616c3`](https://github.com/okmodo/aeo-scoring/commit/ef92654616c323c9e64e38a20a647567ac985fd8) | no |
 | [`codex/analytics-failure-location`](https://github.com/okmodo/aeo-scoring/tree/codex%2Fanalytics-failure-location) | [`2c0002726957`](https://github.com/okmodo/aeo-scoring/commit/2c00027269577c6090c7e78eb23940aecb68f6d2) | no |
@@ -104,7 +105,7 @@ sources:
 | [`codex/website-guide-scoring`](https://github.com/okmodo/aeo-scoring/tree/codex%2Fwebsite-guide-scoring) | [`0b1d0347afe1`](https://github.com/okmodo/aeo-scoring/commit/0b1d0347afe15e19ffefc3b1891a0ba7392a6ace) | no |
 | [`codex/worker-build-isolation`](https://github.com/okmodo/aeo-scoring/tree/codex%2Fworker-build-isolation) | [`c0054892362c`](https://github.com/okmodo/aeo-scoring/commit/c0054892362cff1f0a5f3e467efb7c1ee9bb1892) | no |
 | [`codex/worker-cpu-cap`](https://github.com/okmodo/aeo-scoring/tree/codex%2Fworker-cpu-cap) | [`b0f0e90031a3`](https://github.com/okmodo/aeo-scoring/commit/b0f0e90031a3d7cef1e399f2254c5004a52d1823) | no |
-| [`main`](https://github.com/okmodo/aeo-scoring/tree/main) | [`28bda62ba578`](https://github.com/okmodo/aeo-scoring/commit/28bda62ba57871ad982cfb55c8190d6bf52a2666) | yes |
+| [`main`](https://github.com/okmodo/aeo-scoring/tree/main) | [`9cf56bdbef4e`](https://github.com/okmodo/aeo-scoring/commit/9cf56bdbef4ef71a2a6872d692016a6e6dfba814) | yes |
 
 ## Releases and tags
 
@@ -112,6 +113,7 @@ The paginated endpoints returned zero releases and zero tags. Use the production
 
 ## Default branch integration history
 
+- [`9cf56bdbef4e`](https://github.com/okmodo/aeo-scoring/commit/9cf56bdbef4ef71a2a6872d692016a6e6dfba814) · 2026-11-30 · Merge pull request #87 from okmodo/codex/aeo-vault-context
 - [`28bda62ba578`](https://github.com/okmodo/aeo-scoring/commit/28bda62ba57871ad982cfb55c8190d6bf52a2666) · 2026-11-30 · Merge pull request #86 from okmodo/codex/deployment-credential-rehearsal
 - [`2032036c0ece`](https://github.com/okmodo/aeo-scoring/commit/2032036c0ece7715a630eb0fd4a47b1dd67086af) · 2026-11-30 · Merge pull request #85 from okmodo/codex/main-release-proof
 - [`ff041407ae83`](https://github.com/okmodo/aeo-scoring/commit/ff041407ae832cd0b6e65541b887372ccfc8b567) · 2026-11-30 · Merge pull request #84 from okmodo/codex/main-auto-release
